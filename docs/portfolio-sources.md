@@ -40,6 +40,25 @@ Researched 25 September 2026 with Exa search/content extraction, followed by cur
 | RealmPlay | Bootstrapped → acquired; Solo launch in 3 weeks; 16K context on consumer GPUs; Zero paid marketing | [Source 1](https://www.linkedin.com/in/nikshepsvn); [Source 2](https://github.com/nikshepsvn/nikshepsvn) |
 | SoulBazaar | Acquired before launch; Autonomous social agents; Rebranded to LetsAgent | [Source 1](https://www.linkedin.com/in/nikshepsvn) |
 
+## Additions of 29 November 2026
+
+The project list is now filed by field (ML research, AI tools, Crypto) instead of by type, and the public calls sit inside Crypto. Five entries were added, bringing the curated list to 27. Facts were supplied and verified by the owner's session on 29 November 2026; Hugging Face counts are a dated snapshot, not live counters.
+
+| Entry | Claim on the site | Source |
+| --- | --- | --- |
+| Inkling-2-Mini-Unbound + Prime | Two open-weights releases built on Thinking Machines Lab's Inkling 2 Mini, published under nokeep; Unbound is the same model with refusals removed (same architecture, files and chat template); Prime is a LoRA trained only on harmless tasks that stops over-thinking; merged into Unbound it gives Unbound v3 | [Hugging Face](https://huggingface.co/nokeepai/Inkling-2-Mini-Unbound); [Code and write-up](https://github.com/nokeepai/inkling-2-mini-unbound) |
+| Inkling-2-Mini-Unbound + Prime | 237.7K downloads and 199 likes on the Unbound GGUF build; 177 likes on the main Unbound repo; 37.9K downloads of the Blackwell (NVFP4) build; 21.9K downloads of the Prime GGUF build; about 300K downloads across the nokeepai builds (all as of 29 Nov 2026) | [Hugging Face](https://huggingface.co/nokeepai/Inkling-2-Mini-Unbound) and its linked builds |
+| Inkling-2-Mini-Unbound + Prime | About 20 third-party rebuilds on Hugging Face, including bartowski's | [bartowski GGUF](https://huggingface.co/bartowski/nokeepai_Inkling-2-Mini-Unbound-GGUF) |
+| Inkling-2-Mini-Unbound + Prime | On 15 hard multi-turn debugging tasks, Prime and Unbound v3 each solved 100% against 80.0% for the original; turns with thinking and no code fell from 86.2% to 0.0% | [Repository README](https://github.com/nokeepai/inkling-2-mini-unbound) |
+| Dreamputer | Pre-registered experiments on whether a Qwen model gains from skills learned on an exact RV32 computer compiled into its weights; negative result: writing the computer's 32 values as text beat injecting them by 16.6 points; builds on Divyansh Agrawal's Qwenputer | [Repository](https://github.com/nikshepsvn/dreamputer); [Paper: Just Write It Down](https://github.com/nikshepsvn/dreamputer/blob/master/docs/paper/paper.pdf) |
+| LGM-1 | LoRA on Qwen3.5-9B predicting the share of a group picking each answer; 9.4 points off per option on its benchmark vs 12.5 for the best of five frontier models; loses to those models on fresh published polls; research preview | [Report](https://nikshepsvn.com/lgm-1/); [Weights](https://huggingface.co/flashvenom/lgm-1); [Repository](https://github.com/nikshepsvn/lgm-1) |
+| Pulsar | Research prototype blockchain secured by useful GPU matrix-multiply work, in Rust and Metal; whitepaper labels every claim measured, simulated, derived or conjecture; about 0.2 s median finality on a seven-node devnet (measured); hardness assumption unproven; no token, local only | [Repository and whitepaper](https://github.com/nikshepsvn/pulsar) |
+| Tako | Native macOS terminal for running many Claude Code and Codex agents at once; open source, MIT | [Project page](https://nikshepsvn.com/tako/); [Repository](https://github.com/nikshepsvn/tako) |
+
+- Dreamputer, LGM-1 and Pulsar repositories were private at the time of writing and are made public before this deploys; they show 0 stars until the daily refresh reads them.
+- nokeep appears only as the publisher of the Inkling releases. It is not listed as a venture.
+- The five new entries have no project artwork yet and use the monogram tile the page already uses for logo-less ventures.
+
 ## Writing and archive additions
 
 | Entry | Supported description | Source |

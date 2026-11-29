@@ -280,6 +280,7 @@ window.SITE = {
   // Search figures from Google Search Console (all available data, through 11 Oct 2026) and viberank.app/api/stats, Oct 2026.
   // Source-linked highlights researched 2026-09-25; see docs/portfolio-sources.md.
   // `repo` identifies the project itself; citations must not drive star counts.
+  // `figure` is a published chart or screenshot shown in the entry's details panel: files in figures/, kept on one line.
   projects: [
     {
       id: "P-23",
@@ -298,6 +299,7 @@ window.SITE = {
         {"label": "Rebuilt by bartowski", "url": "https://huggingface.co/bartowski/nokeepai_Inkling-2-Mini-Unbound-GGUF", "source": "Hugging Face"},
       ],
       repo: "https://github.com/nokeepai/inkling-2-mini-unbound",
+      figure: { file: "inkling-prime", w: 720, h: 360, alt: "Chart from the model card: Prime solved 100% of 15 hard debugging tasks against 80% for the original, and turns that stalled with no code fell from 86.2% to 0%.", caption: "Prime against the original Inkling 2 Mini on 15 debugging tasks. Chart from the model card." },
     },
     {
       id: "P-24",
@@ -315,6 +317,7 @@ window.SITE = {
         {"label": "Pre-registered", "url": "https://github.com/nikshepsvn/dreamputer", "source": "Project documentation"},
       ],
       repo: "https://github.com/nikshepsvn/dreamputer",
+      figure: { file: "dreamputer", w: 720, h: 298, alt: "Header of the project README: writing the computer's 32 values as text beat injecting them into the model by 16.6 points. Beside it, the learner's route through a maze on the exact RV32 machine.", caption: "The headline result, and the learner's route through a maze on the exact RV32 machine. From the project README." },
     },
     {
       id: "P-25",
@@ -332,6 +335,7 @@ window.SITE = {
         {"label": "Code", "url": "https://github.com/nikshepsvn/lgm-1", "source": "Project repository"},
       ],
       repo: "https://github.com/nikshepsvn/lgm-1",
+      figure: { file: "lgm-1", w: 720, h: 261, alt: "Header of the project README: LGM-1 is 9.4 points off per option on its benchmark, against 12.5 for the best frontier model. Lower is better.", caption: "The benchmark result; lower is better. From the project README." },
     },
     {
       id: "P-04",
@@ -400,6 +404,7 @@ window.SITE = {
         {"label": "Open source · MIT", "url": "https://github.com/nikshepsvn/tako", "source": "Project repository"},
       ],
       repo: "https://github.com/nikshepsvn/tako",
+      figure: { file: "tako-workspace", w: 720, h: 450, alt: "Tako's workspace: a sidebar of agent sessions beside three terminal panes and a session details panel.", caption: "The workspace, from the project page." },
     },
     {
       id: "P-02",
@@ -559,6 +564,7 @@ window.SITE = {
         {"label": "Every claim labeled in the whitepaper", "url": "https://github.com/nikshepsvn/pulsar", "source": "Project whitepaper: measured, simulated, derived or conjecture"},
       ],
       repo: "https://github.com/nikshepsvn/pulsar",
+      figure: { file: "pulsar-finality", w: 720, h: 344, alt: "Chart from the project README, labeled measured: blocks finalize in 201 ms at the median on the seven-node devnet.", caption: "Finality on the seven-node devnet, measured. Chart from the project README." },
     },
     {
       id: "P-06",

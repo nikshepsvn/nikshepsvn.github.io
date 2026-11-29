@@ -311,10 +311,16 @@ const earlierTile = () => {
 
 // Contact is not a facet: the ways in, beside what is happening now.
 const email = SITE.links.find((l) => l.href.startsWith("mailto:"));
+// Email leads because it is the main action. On a phone this is a full tile: a heading, the email as a
+// button, then one equal row per link; on wider screens the heading is hidden and it stays a strip.
+const contactLink = (l) => l === email
+  ? `<a class="l-main" href="${esc(l.href)}">${icon("mail")}<span>${esc(l.handle)}</span><i class="l-go">${icon("open")}</i></a>`
+  : `<a ${ext(l.href)}>${socialLogo(l.icon)}<span>${esc(l.handle)}</span><i class="l-go">${icon("external")}</i></a>`;
 const contactStrip = () => `
       <div class="tile t-contact" id="contact">
-        <p class="now"><span class="dot" aria-hidden="true"></span>${esc(m.now.label)} · ${esc(m.now.note)} · ${esc(m.location)}</p>
-        <p class="links">${SITE.links.filter((l) => l !== email).map((l) => `<a ${ext(l.href)}>${socialLogo(l.icon)}<span>${esc(l.handle)}</span></a>`).join("")}<a href="${esc(email.href)}">${icon("mail")}<span>${esc(email.handle)}</span></a></p>
+        <span class="t-head"><h3 class="t-label">Contact</h3><span class="t-where">${esc(m.location)}</span></span>
+        <p class="now"><span class="dot" aria-hidden="true"></span><span>${esc(m.now.label)} · ${esc(m.now.note)}<span class="now-where"> · ${esc(m.location)}</span></span></p>
+        <p class="links">${[email, ...SITE.links.filter((l) => l !== email)].map(contactLink).join("")}</p>
       </div>`;
 
 /* ---------- the page ---------- */
@@ -336,6 +342,6 @@ const renderPage = () => ({
     </section>
     <div class="facets" id="facets">${FACETS.map(facet).join("")}
     </div>
-    <footer class="foot"><span>© ${new Date().getFullYear()} ${esc(m.name)} · ${esc(m.location)}</span><a href="#about">Back to top</a></footer>`,
+    <footer class="foot"><span>© ${new Date().getFullYear()} ${esc(m.name)}</span><a href="#about">Back to top</a></footer>`,
   sheetNav: FACETS.map((f) => `<a href="#${f.id}" data-facet="${f.id}">${f.title}</a>`).join(""),
 });

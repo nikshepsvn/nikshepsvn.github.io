@@ -1,6 +1,6 @@
 // Pre-renders the site so crawlers, link previews and AI search see real HTML.
 // Run `node build.mjs` after editing content.js or render.js; CI runs it too.
-//   index.html          <main> and <nav> filled from render.js
+//   index.html          <main> and both section navs filled from render.js
 //   writing/<slug>/     one page per hosted essay
 //   sitemap.xml         home plus every essay page
 
@@ -13,7 +13,7 @@ const ORIGIN = "https://nikshepsvn.com";
 const context = vm.createContext({});
 context.window = context;
 for (const file of ["content.js", "render.js"]) vm.runInContext(await fs.readFile(file, "utf8"), context, { filename: file });
-const { main, nav } = vm.runInContext("renderPage()", context);
+const { main, nav, rail } = vm.runInContext("renderPage()", context);
 const { SITE, esc, slug, readingTime, essayPath } = vm.runInContext("({ SITE, esc, slug, readingTime, essayPath })", context);
 
 const fill = (html, open, close, inner) => {
@@ -24,8 +24,9 @@ const fill = (html, open, close, inner) => {
 };
 
 let index = await fs.readFile("index.html", "utf8");
-index = fill(index, '<main class="page" id="main" tabindex="-1">', "</main>", `${main}\n    `);
+index = fill(index, '<main class="page" id="main" tabindex="-1" data-field-clear>', "</main>", `${main}\n      `);
 index = fill(index, '<nav class="nav" id="nav" aria-label="Sections">', "</nav>", nav);
+index = fill(index, '<nav class="rail-nav" id="rail-nav" aria-label="Sections">', "</nav>", rail);
 await fs.writeFile("index.html", index);
 
 // "Jul 2025" -> "2025-07", for structured data.

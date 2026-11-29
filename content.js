@@ -307,7 +307,7 @@ window.SITE = {
       url: "https://huggingface.co/nokeepai/Inkling-2-Mini-Unbound",
       summary: "Two open-weights releases built on Thinking Machines Lab's Inkling 2 Mini, published under nokeep. Unbound is the same model with its refusals removed. Prime is a LoRA trained only on harmless tasks that teaches the model to stop over-thinking and act.",
       asOf: "29 Nov 2026",
-      stats: [{value: "~300K", label: "downloads across the nokeepai builds"},{value: "237.7K", label: "downloads of the Unbound GGUF build"},{value: "21.9K", label: "downloads of the Prime GGUF build"},{value: "~20", label: "third-party rebuilds on Hugging Face"}],
+      stats: [{value: "~300K", label: "downloads on Hugging Face, all builds"},{value: "237.7K", label: "downloads of the Unbound GGUF build"},{value: "21.9K", label: "downloads of the Prime GGUF build"},{value: "~20", label: "third-party rebuilds on Hugging Face"}],
       wins: [
         {"label": "100% on 15 debugging tasks, vs 80%", "url": "https://github.com/nokeepai/inkling-2-mini-unbound", "source": "Project README: Prime and Unbound v3 against the original"},
         {"label": "Thought-only turns: 86.2% → 0%", "url": "https://github.com/nokeepai/inkling-2-mini-unbound", "source": "Project README"},

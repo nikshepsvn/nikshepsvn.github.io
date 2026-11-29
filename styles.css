@@ -207,10 +207,40 @@ button, a, summary { -webkit-tap-highlight-color: transparent; }
 .hero-stats a { display: block; color: inherit; text-decoration: none; }
 .hero-stats b { display: block; font-family: var(--serif); font-size: var(--fs-statement); font-weight: 400; line-height: 1; letter-spacing: -.025em; font-variant-numeric: lining-nums; transition: color .2s; }
 .hero-stats span { display: block; margin-top: 8px; font-size: var(--fs-small); line-height: 1.3; color: var(--muted); }
+.hero-stats .stat-asof { display: block; margin-top: 2px; white-space: nowrap; }
+.hero-stats .stat-asof i { display: none; font-style: normal; }
 /* Hero credibility line: press marks in muted tone that jump to the Press section. */
 .featured-in { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: var(--fs-small); color: var(--muted); }
 .featured-in a { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; color: var(--ink-2); font-weight: 500; text-decoration: none; transition: color .2s; }
 .featured-in .logo { --s: 18px; border-radius: 5px; filter: grayscale(1); opacity: .75; transition: filter .2s, opacity .2s; }
+
+/* Selected work: five entries set a size up, each on its own surface. The result is the headline of the card;
+   the name labels it, and "Full entry" leads down to the entry in its own list. */
+.selected { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.sel { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 0 20px; align-items: start; padding: 26px 28px 22px; border-radius: 22px; background: var(--tone-1); scroll-margin-top: var(--anchor); }
+.sel > .logo { --s: 52px; grid-row: 1 / span 2; }
+.sel-title { grid-column: 2; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; min-width: 0; padding-top: 2px; }
+.sel-name { font-family: var(--serif); font-size: var(--fs-name); font-weight: 500; line-height: 1.2; letter-spacing: -.012em; overflow-wrap: anywhere; }
+.sel-kind { font-size: var(--fs-small); color: var(--muted); }
+.sel-lead { grid-column: 2; margin-top: 14px; max-width: 24em; font-family: var(--serif); font-optical-sizing: auto; font-size: var(--fs-head); line-height: 1.16; letter-spacing: -.02em; font-variant-numeric: lining-nums; text-wrap: balance; }
+.sel-lead b { font-weight: 400; }
+.sel-lead a { text-decoration: none; transition: color .2s; }
+.sel-lead .ui-icon { width: .46em; height: .46em; margin-left: .22em; vertical-align: .3em; color: var(--muted); }
+.sel-about { grid-column: 2; margin-top: 10px; max-width: 60ch; color: var(--ink-2); line-height: 1.55; text-wrap: pretty; }
+.sel-foot { grid-column: 2; display: flex; align-items: flex-start; justify-content: space-between; gap: 6px 20px; margin-top: 14px; }
+.sel-more { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin-left: auto; padding: 0 10px 0 14px; border-radius: 999px; background: var(--tone-2); color: var(--ink); font: 500 var(--fs-micro)/1 var(--sans); text-decoration: none; transition: background-color .2s, transform .2s var(--ease); }
+.sel-more .ui-icon { width: 13px; height: 13px; color: var(--muted); transition: transform .3s var(--ease-out); }
+.sel-more:active { transform: scale(.96); }
+/* An entry's published figure rides along: under the words in a narrow column, beside them in a wide one.
+   The page is the container, so the rail taking its share of a laptop screen is accounted for. */
+.sel-plate { grid-column: 2; order: 1; display: block; max-width: 460px; margin-top: 16px; border-radius: 12px; overflow: hidden; background: var(--ground); }
+.sel-foot { order: 2; }
+.sel-plate img { display: block; width: 100%; height: auto; }
+@container (min-width: 720px) {
+  .sel.has-plate { grid-template-columns: 52px minmax(0, 1fr) clamp(230px, 33cqi, 300px); }
+  .sel-plate { grid-column: 3; grid-row: 1 / span 3; align-self: center; max-width: none; margin: 0 0 0 8px; }
+  .sel.has-plate .sel-foot { grid-column: 2 / -1; }
+}
 
 /* The entry: one component for ventures, roles, projects and calls.
    Mark, name and tag, a figure or meta at the right, the summary, proof links, and a panel that opens in place. */
@@ -398,6 +428,7 @@ span.proof { color: var(--muted); }
   .mast-name span, .close-name span { display: inline; }
   .hero-stats { grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 24px; }
 }
+@media (min-width: 900px) { .hero-stats .stat-asof, .hero-stats .stat-asof i { display: inline; margin: 0; } }
 @media (max-width: 640px) {
   .body { gap: 40px; }
   .hero .body { gap: 28px; }
@@ -416,6 +447,13 @@ span.proof { color: var(--muted); }
   .entry-kpi { grid-column: 1 / -1; grid-row: auto; order: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin-top: 12px; text-align: left; }
   .entry-kpi small { margin: 0; max-width: none; }
   .entry-foot, .panel-wrap { order: 2; }
+  .sel { grid-template-columns: 44px minmax(0, 1fr); gap: 0 14px; padding: 20px 18px 18px; border-radius: 18px; }
+  .sel > .logo { --s: 44px; }
+  .sel-lead, .sel-about, .sel-foot, .sel-plate { grid-column: 1 / -1; }
+  .sel-plate { max-width: none; }
+  .sel-lead { margin-top: 16px; font-size: var(--fs-name); line-height: 1.2; }
+  .sel-foot { flex-direction: column; gap: 10px; }
+  .sel-more { margin-left: 0; min-height: 36px; }
   .entry-foot { flex-direction: column; gap: 10px; }
   .entry-toggle { margin-left: 0; min-height: 36px; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; }
@@ -442,6 +480,9 @@ span.proof { color: var(--muted); }
   .entry.is-open .entry-toggle:hover { background: color-mix(in srgb, var(--tone-2) 80%, var(--ink) 6%); }
   .hero-links a:hover, .hero-stats a:hover b, .pill:hover, a.proof:hover, a.source-label:hover, .entry-name a:hover, .project-domain:hover, .featured-in a:hover, .signoff a:hover, .next:hover b,
   a.item:hover .item-h, a.row:hover .row-t, .archive > summary:hover .archive-heading, .archive-item:hover .archive-name { color: var(--accent); }
+  .sel-more:hover { background: color-mix(in srgb, var(--tone-2) 80%, var(--ink) 6%); }
+  .sel-more:hover .ui-icon { transform: translateY(2px); }
+  .sel-lead a:hover { color: var(--accent); }
   .pill:hover, .prose a:not(.pill):hover, .facts dd a:hover, .source a:hover { text-decoration-color: currentColor; }
   a.item:hover .ui-icon, .project-domain:hover .ui-icon, .archive-item:hover .ui-icon, .links a:hover > .ui-icon, a.proof:hover .ui-icon, a.source-label:hover .ui-icon, .more-link:hover .ui-icon { transform: translate(2px, -2px); color: var(--accent); }
   .signoff a:hover .ui-icon { transform: translateY(-3px); }

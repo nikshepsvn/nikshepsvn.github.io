@@ -27,6 +27,10 @@ let index = await fs.readFile("index.html", "utf8");
 index = fill(index, '<main class="page" id="main" tabindex="-1" data-field-clear>', "</main>", `${main}\n      `);
 index = fill(index, '<nav class="nav" id="nav" aria-label="Sections">', "</nav>", nav);
 index = fill(index, '<nav class="rail-nav" id="rail-nav" aria-label="Sections">', "</nav>", rail);
+// The page description is written once, in content.js; the head carries it in four places.
+const description = SITE.meta.description;
+index = index.replace(/(<meta (?:name="description"|property="og:description"|name="twitter:description") content=")[^"]*(")/g, (_, open, close) => open + esc(description) + close);
+index = index.replace(/("@type":"Person"[^<]*?"description":)"(?:[^"\\]|\\.)*"/, (_, open) => open + JSON.stringify(description).replace(/</g, "\\u003c"));
 await fs.writeFile("index.html", index);
 
 // "Jul 2025" -> "2025-07", for structured data.

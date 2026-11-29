@@ -13,6 +13,7 @@ const UI_ICONS = {
   article: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9ZM14 3v6h6M8 13h8M8 17h5"/>',
   chevron: '<path d="m9 5 7 7-7 7"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
   up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
 };
 const icon = (name) => `<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${UI_ICONS[name]}</svg>`;
@@ -256,13 +257,58 @@ const pressItem = (p) => `
 const email = SITE.links.find((l) => l.href.startsWith("mailto:"));
 const contactItem = (l) => `<a ${ext(l.href)}>${socialLogo(l.icon)}<span class="contact-text"><span class="contact-label">${esc(l.label)}</span><span class="contact-handle">${esc(l.handle)}</span></span>${icon("external")}</a>`;
 
-// Each headline number jumps to the section that backs it.
-const STAT_JUMPS = { exits: "ventures", "protocol volume": "v-moltlaunch", "search impressions": "tools", "GitHub stars": "projects", "article views": "writing" };
+// Ventures and projects by their content.js id, for the lines that point at an entry instead of repeating it.
+const entryById = Object.fromEntries([...SITE.ventures, ...SITE.projects].map((e) => [e.id, e]));
+const entryOf = (id) => { const e = entryById[id]; if (!e) throw new Error(`content.js names an entry that does not exist: ${id}`); return e; };
+const anchorOf = (id) => `${id.startsWith("V-") ? "v" : "p"}-${slug(entryOf(id).name)}`;
+
+// Each headline number jumps to the section that backs it. A number taken `from` a project is that
+// project's first stat, dated as the project dates its figures.
+const STAT_JUMPS = { exits: "ventures", "protocol volume": "v-moltlaunch", "GitHub stars": "projects", "article views": "writing" };
 const heroStats = m.stats.map((x) => {
-  const value = x.value === "stars" ? totalStars.toLocaleString("en-US") : esc(x.value);
-  const to = STAT_JUMPS[x.label];
-  return `<li>${to ? `<a href="#${to}" data-jump="${to}"><b>${value}</b><span>${esc(x.label)}</span></a>` : `<b>${value}</b><span>${esc(x.label)}</span>`}</li>`;
+  const source = x.from && entryOf(x.from);
+  if (source && !source.stats?.length) throw new Error(`${x.from} has no stats for the hero number "${x.label}"`);
+  const value = source ? esc(source.stats[0].value) : x.value === "stars" ? totalStars.toLocaleString("en-US") : esc(x.value);
+  // The date stays whole: beside the label where there is room, on its own line where there is not.
+  const text = esc(x.label) + (source?.asOf ? `<span class="stat-asof"><i>, </i>${esc(source.asOf)}</span>` : "");
+  const to = source ? anchorOf(x.from) : STAT_JUMPS[x.label];
+  return `<li>${to ? `<a href="#${to}" data-jump="${to}"><b>${value}</b><span>${text}</span></a>` : `<b>${value}</b><span>${text}</span>`}</li>`;
 }).join("");
+
+// Selected work: SITE.featured picks entries by id and says which of each entry's own lines to set large.
+// Nothing is written here twice: the card reads the entry, and links down to it.
+const sentences = (s) => s.split(/(?<=[.!?])\s+/);
+const lineOf = (e, path) => {
+  const [key, i] = path.split(".");
+  const from = key === "summary" ? sentences(e.summary) : e[key];
+  const line = i === undefined ? from : from?.[Number(i)];
+  if (line === undefined) throw new Error(`${e.id} has no "${path}" for its Selected work card`);
+  return line;
+};
+const selectedItem = (f) => {
+  const e = entryOf(f.id);
+  const to = anchorOf(f.id);
+  const venture = f.id.startsWith("V-");
+  const lead = lineOf(e, f.lead);
+  // The lead is a number with its label, a sourced result (linked to its source), or a sentence of the summary.
+  const leadHtml = typeof lead === "string" ? esc(lead)
+    : lead.value ? `<b>${esc(lead.value)}</b> ${esc(lead.label)}`
+    : lead.url ? `<a ${ext(lead.url)} title="Source: ${esc(lead.source)}" aria-label="${esc(lead.label)} — source: ${esc(lead.source)}">${label(lead.label)}${icon("external")}</a>`
+    : esc(lead.label ?? lead);
+  const about = sentences(e.summary).find((s) => s !== lead);
+  const links = (f.proofs || []).map((i) => lineOf(e, `${venture ? "metrics" : "wins"}.${i}`));
+  const fig = e.figure;
+  const plate = fig ? `<a class="sel-plate" href="#${to}" data-jump="${to}" tabindex="-1" aria-hidden="true"><img src="figures/${fig.file}-720.webp" srcset="figures/${fig.file}-320.webp 320w, figures/${fig.file}-720.webp 720w" sizes="(max-width: 700px) calc(100vw - 76px), 300px" width="${fig.w}" height="${fig.h}" alt="" loading="lazy" decoding="async"></a>` : "";
+  return `
+  <li class="sel${fig ? " has-plate" : ""}" id="s-${slug(e.name)}" data-rise>
+    ${venture ? logoFor(e.name, e.url) : projectLogo(e.name)}
+    <div class="sel-title"><h3 class="sel-name">${esc(e.name)}</h3><span class="sel-kind">${esc(f.kind)}</span></div>
+    <p class="sel-lead">${leadHtml}</p>
+    ${about ? `<p class="sel-about">${esc(about)}</p>` : ""}
+    <div class="sel-foot">${proofs(links, Infinity)}<a class="sel-more" href="#${to}" data-jump="${to}" aria-label="${esc(e.name)}: full entry">Full entry${icon("down")}</a></div>
+    ${plate}
+  </li>`;
+};
 const featuredRoles = SITE.experience.filter((x) => x.featured);
 const otherRoles = SITE.experience.filter((x) => !x.featured);
 const topReads = SITE.analysis.articles.filter((a) => a.featured).slice(0, 3);
@@ -286,6 +332,8 @@ const chapters = [
       <div class="hero-links" data-rise>${SITE.links.filter((l) => l !== email).map((l) => `<a ${ext(l.href)}>${socialLogo(l.icon)}${esc(l.label)}</a>`).join("")}<a href="${esc(email.href)}">${icon("mail")}Email</a></div>
       <ul class="hero-stats" data-rise>${heroStats}</ul>
       <p class="featured-in" data-rise><span class="featured-label">Featured in</span>${SITE.press.map((p) => `<a href="#pr-${slug(p.source)}" data-jump="pr-${slug(p.source)}">${logoFor(p.source, p.url)}${esc(p.source)}</a>`).join("")}</p>` },
+  { id: "selected", label: "Selected work", side: "Selected work", field: "topo", facts: [plural(SITE.featured.length, "piece"), "full entries below"], body: `
+      <ol class="selected">${SITE.featured.map(selectedItem).join("")}</ol>` },
   { id: "ventures", label: "Ventures", side: "Ventures", field: "strata", facts: [plural(SITE.ventures.length, "venture"), exits && `${exits} exits`], body: `
       ${prose([`I built ${vp("HumanPlane")}, a chart room for prediction markets, and ${vp("Moltlaunch")}, a work protocol for agents. I exited ${vp("RealmPlay")}, and ${vp("SoulBazaar")} was acquired before it launched.`])}
       <ul class="entries">${SITE.ventures.map(ventureItem).join("")}</ul>` },

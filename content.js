@@ -10,18 +10,19 @@ window.SITE = {
     name: "Nikshep Saravanan",
     handle: "nikshepsvn",
     location: "Toronto, CA",
-    // Hero copy. `intro` may contain <b>; `aside` follows the italic philosophy line.
+    // Hero copy. `intro` may contain <b> and links to sections; `aside` follows the italic philosophy line.
     intro:
-      "I'm <b>Nikshep</b>, based in Toronto. I explore ideas by building them, at the edges of AI, crypto, and markets.",
+      'Founder and engineer with <a href="#ventures" data-jump="ventures">two exits</a>, formerly a tech lead at <a href="#x-instacart" data-jump="x-instacart">Instacart</a>. I build products, train small models, and publish what I find, including what fails.',
     philosophy:
       "Infinitely curious, delusional optimist.",
     aside:
       "Right now that's pointed at a consumer product I can't talk about yet. Away from the keyboard: techno, psydub, and mountains with friends.",
-    // Headline numbers under the intro; `stars` is computed from projects.
+    // Headline numbers under the intro; `stars` is computed from projects. `from` takes the first
+    // stat of that project, links to it, and dates the label with the project's `asOf`.
     stats: [
       { value: "2", label: "exits" },
       { value: "$50M+", label: "protocol volume" },
-      { value: "790K+", label: "search impressions" },
+      { from: "P-23", label: "model downloads" },
       { value: "stars", label: "GitHub stars" },
       { value: "1.2M", label: "article views" },
     ],
@@ -32,10 +33,23 @@ window.SITE = {
     },
     title: "Nikshep Saravanan",
     description:
-      "Based in Toronto, exploring ideas by building them at the edges of AI, crypto, and markets. Two exits; HumanPlane, Moltlaunch (\$50M+ volume), modelgrep, viberank. Featured in Bloomberg and Business Insider.",
+      "Founder and engineer in Toronto with two exits, formerly a tech lead at Instacart. I build products, train small models, and publish what I find, including what fails. Featured in Bloomberg and Business Insider.",
     url: "https://nikshepsvn.com/",
     ogImage: "https://nikshepsvn.com/og.png",
   },
+
+  // "Selected work", the tier under the hero: entries by id, in display order. Reorder, swap or remove lines freely.
+  // Every word on a card is read from the entry itself, and the entry also stays in its own list further down.
+  //   kind    the label beside the name
+  //   lead    which of the entry's own lines is set large: "stats.0", "kpi", "wins.1", or "summary.1" (its second sentence)
+  //   proofs  which of its source links show: positions in the entry's wins (projects) or metrics (ventures)
+  featured: [
+    { id: "P-23", kind: "model", lead: "stats.0", proofs: [0, 2] },
+    { id: "P-04", kind: "model", lead: "wins.0", proofs: [1, 2] },
+    { id: "P-24", kind: "research", lead: "summary.1", proofs: [0, 2] },
+    { id: "P-02", kind: "product", lead: "stats.2", proofs: [0, 1] },
+    { id: "V-02", kind: "venture", lead: "kpi", proofs: [0, 2] },
+  ],
 
   // Professional experience. `featured` roles get full cards; the rest are compact rows.
   experience: [
@@ -292,6 +306,7 @@ window.SITE = {
       forks: 2,
       url: "https://huggingface.co/nokeepai/Inkling-2-Mini-Unbound",
       summary: "Two open-weights releases built on Thinking Machines Lab's Inkling 2 Mini, published under nokeep. Unbound is the same model with its refusals removed. Prime is a LoRA trained only on harmless tasks that teaches the model to stop over-thinking and act.",
+      asOf: "29 Nov 2026",
       stats: [{value: "~300K", label: "downloads across the nokeepai builds"},{value: "237.7K", label: "downloads of the Unbound GGUF build"},{value: "21.9K", label: "downloads of the Prime GGUF build"},{value: "~20", label: "third-party rebuilds on Hugging Face"}],
       wins: [
         {"label": "100% on 15 debugging tasks, vs 80%", "url": "https://github.com/nokeepai/inkling-2-mini-unbound", "source": "Project README: Prime and Unbound v3 against the original"},

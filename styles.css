@@ -232,6 +232,9 @@ a.item, button.item { cursor: pointer; }
 
 /* Projects: curated groups, most impressive first; flagship products carry their numbers. */
 .projects { display: grid; gap: 40px; }
+/* Old anchors (#projects, #investing) now land inside a field, below the sticky bar. */
+#projects, #investing { scroll-margin-top: calc(var(--bar-height) + env(safe-area-inset-top, 0px) + 20px); }
+.group > .list { border-top: 0; }
 .group-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding-bottom: 10px; border-bottom: 1px solid var(--rule); margin-bottom: 6px; }
 .group-h h3 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -.005em; color: var(--ink); }
 .group-h span { font-size: 13.5px; color: var(--muted); }

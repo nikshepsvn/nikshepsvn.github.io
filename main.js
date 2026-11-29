@@ -89,23 +89,27 @@ if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: re
   pending.forEach((s) => io.observe(s));
 }
 
-// Pills scroll to their entry and flash it; hidden projects are revealed first.
-const reveal = () => {
-  const firstHidden = document.querySelector("#projects li[data-fold] a");
-  const moveFocus = document.activeElement === $("more");
-  document.querySelectorAll("#projects [data-fold]").forEach((el) => (el.hidden = false));
-  $("more").setAttribute("aria-expanded", "true");
-  $("more").hidden = true;
+// Each field folds its older projects behind its own "Show more"; the button names the list it controls.
+const reveal = (button) => {
+  if (!button) return;
+  const list = $(button.getAttribute("aria-controls"));
+  const firstHidden = list.querySelector("li[data-fold] a");
+  const moveFocus = document.activeElement === button;
+  list.querySelectorAll("[data-fold]").forEach((el) => (el.hidden = false));
+  button.setAttribute("aria-expanded", "true");
+  button.hidden = true;
   if (moveFocus) firstHidden?.focus({ preventScroll: true });
 };
-// Fresh releases never fold, so count what is actually hidden (experiments count as one list).
-$("more").textContent = `Show ${document.querySelectorAll("#projects li[data-fold], #projects .group[data-fold] li").length} more projects`;
+const buttonFor = (el) => document.querySelector(`[data-more][aria-controls="${el.closest(".plist")?.id}"]`);
+// Pills scroll to their entry and flash it; a folded entry's field is revealed first.
 document.addEventListener("click", (ev) => {
+  const more = ev.target.closest("[data-more]");
+  if (more) { reveal(more); return; }
   const jump = ev.target.closest("[data-jump]");
   if (jump) {
     ev.preventDefault();
     const el = $(jump.dataset.jump);
-    if (el?.closest("[hidden]")) reveal();
+    if (el?.closest("[hidden]")) reveal(buttonFor(el));
     el?.scrollIntoView({ block: "center" });
     if (el && !el.matches("a, button")) el.tabIndex = -1;
     el?.focus({ preventScroll: true });
@@ -113,7 +117,6 @@ document.addEventListener("click", (ev) => {
     return;
   }
 });
-$("more").addEventListener("click", reveal);
 
 let copyTimer;
 $("copy-email")?.addEventListener("click", async () => {

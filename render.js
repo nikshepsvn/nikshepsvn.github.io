@@ -28,8 +28,12 @@ const NAME_LOGOS = { RealmPlay: "realmplay.webp", SoulBazaar: "soulbazaar.webp",
 // Generated Swiss two-tone marks (Recraft V4 via Venice, prompts in docs/project-icon-prompts.py); real product brands keep their vector marks.
 const GENERATED_ICONS = new Set(["thimble", "bankai", "cross-market-state-fusion", "veilstream", "homunculus", "terminal", "openvenice",
   "scrim", "updownarena", "near-hydra", "blindcache", "blindchat", "nemo-ai", "tremor", "sniffchain", "clip-fun", "dreamloom", "spine"]);
+const SVG_ICONS = new Set(["modelgrep", "viberank", "moltlaunch", "mc-bench"]);
+// Projects without artwork yet wear the same monogram tile as logo-less ventures.
 const projectLogo = (name) => {
-  const file = GENERATED_ICONS.has(slug(name)) ? `${slug(name)}.webp` : `${slug(name)}.svg`;
+  const s = slug(name);
+  if (!GENERATED_ICONS.has(s) && !SVG_ICONS.has(s)) return `<span class="logo project-logo ghost" aria-hidden="true">${esc(name[0].toUpperCase())}</span>`;
+  const file = GENERATED_ICONS.has(s) ? `${s}.webp` : `${s}.svg`;
   return `<span class="logo project-logo" aria-hidden="true"><img src="logos/projects/${file}" alt="" width="48" height="48" loading="lazy" decoding="async"></span>`;
 };
 
@@ -136,14 +140,11 @@ const archive = (id, label, note, intro, items) => `
 const monthLabel = (d) => new Date(d + "-15").toLocaleDateString("en-US", { month: "short", year: "numeric" });
 const isNew = (d) => { const age = (Date.now() - new Date(d + "-15")) / 864e5; return age >= 0 && age < 45; };
 
-const GROUPS = [
-  ["products", "Products", "live, with real traffic"],
-  ["research", "Research", "models, papers, and agents"],
-  ["oss", "Open source", "tools people star and fork"],
-  ["experiments", "Earlier products", ""],
-];
-// Visible items per group before "Show more"; products always show, earlier products fold whole.
-const SHOWN = { research: 3, oss: 3, experiments: 0 };
+// Projects are filed by field; each field is its own chapter. Experiments are the earlier products.
+// Visible items per field before its "Show more"; earlier products always show in their own chapter.
+const SHOWN = { research: 4, tools: 4, crypto: 3 };
+const fieldProjects = (group) => SITE.projects.filter((p) => p.group === group);
+const fieldStars = (group) => fieldProjects(group).reduce((sum, p) => sum + (p.stars || 0), 0);
 const compact = (n) => (n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, "") + "K" : String(n));
 
 const projItem = (p, folded) => {
@@ -152,7 +153,7 @@ const projItem = (p, folded) => {
   const fresh = p.date && isNew(p.date);
   const feature = Boolean(p.stats);
   // Products link to their site; everything with a repo shows stars and forks.
-  const meta = p.group !== "products" && p.stars != null
+  const meta = !p.product && p.stars != null
     ? `<b aria-label="${p.stars} GitHub stars"><span aria-hidden="true">★</span> ${compact(p.stars)}</b>${p.forks ? `<span>${p.forks} forks</span>` : ""}`
     : (p.url ? `<span class="project-domain">${esc(host(p.url))}${icon("external")}</span>` : "");
   const fold = folded && !fresh;
@@ -177,15 +178,17 @@ const communityBand = () => {
   </div>`;
 };
 
-const projectGroups = () => GROUPS.map(([id, label, blurb]) => {
-  const items = SITE.projects.filter((p) => p.group === id);
-  if (!items.length) return "";
+// One field's project list, plus its own "Show more" when older entries fold.
+// Fresh releases never fold, so the button counts only what is actually hidden.
+const projectGroup = (id, { label, blurb } = {}) => {
+  const items = fieldProjects(id);
   const shown = SHOWN[id] ?? Infinity;
-  const body = items.map((p, i) => projItem(p, i >= shown)).join("");
-  return `<div class="group" data-group="${id}"${id === "experiments" ? " data-fold hidden" : ""}>
-    <div class="group-h"><h3>${label}</h3>${blurb ? `<span>${blurb}</span>` : ""}</div>
-    <ol class="plist">${body}</ol></div>`;
-}).join("");
+  const folded = items.filter((p, i) => i >= shown && !(p.date && isNew(p.date))).length;
+  const head = label ? `<div class="group-h"><h3>${label}</h3>${blurb ? `<span>${blurb}</span>` : ""}</div>` : "";
+  return `<div class="projects"><div class="group" data-group="${id}">${head}
+    <ol class="plist" id="${id}-list">${items.map((p, i) => projItem(p, i >= shown)).join("")}</ol></div></div>
+    ${folded ? `<button type="button" class="more" data-more aria-expanded="false" aria-controls="${id}-list">Show ${folded} more projects</button>` : ""}`;
+};
 
 const readingTime = (e) => `${Math.max(1, Math.ceil((e.body || "").trim().split(/\s+/).length / 230))} min read`;
 const essayItem = (e) => e.url ? `
@@ -220,7 +223,7 @@ const exits = m.stats.find((x) => x.label === "exits")?.value;
 const subgroup = (label, blurb, list) => `<div class="group"><div class="group-h"><h3>${label}</h3>${blurb ? `<span>${blurb}</span>` : ""}</div>${list}</div>`;
 
 // Each chapter: a nav label, a side label, prose, then the items the prose refers to.
-// Order: who I am, what I built and where, then projects, calls, and writing.
+// Order: who I am, what I built and where, then projects by field (crypto holds the public calls), and writing.
 const chapters = [
   { id: "about", label: "About", side: "About", hero: true, body: `
       <span class="status"><span class="status-now"><span class="dot" aria-hidden="true"></span><span>Building ${m.now.url ? `${now}, ${esc(m.now.note)}` : `a consumer product, <b>in stealth</b>`}</span></span><span class="status-time" id="clock">Toronto</span></span>
@@ -236,17 +239,25 @@ const chapters = [
       ${prose([`I was a ${xp("Kalshi")} Builder Fellow, and before going independent spent three years as a senior engineer and tech lead at ${xp("Instacart")}. Earlier, data infrastructure internships at ${xp("Coinbase")}, ${xp("Deliverr")}, ${xp("SeatGeek")}, and ${xp("PagerDuty")}, and computer science at ${xp("University of Waterloo", "Waterloo")}.`])}
       <ul class="list">${featuredRoles.map(expItem).join("")}</ul>
       <ul class="rows">${otherRoles.map(expRow).join("")}</ul>` },
-  { id: "projects", label: "Projects", side: "Projects", facts: [plural(SITE.projects.length, "project"), `${totalStars.toLocaleString("en-US")} stars`], body: `
-      ${prose([`Some of it finds a real audience: ${pp("modelgrep")} and ${pp("viberank")} both pull steady search traffic, and ${pp("homunculus")} helped inspire the learning system in everything-claude-code.`, `On the research side, ${pp("thimble")} puts structured tool calling into a 48M-parameter model, ${pp("bankai")} adapts 1-bit LLMs with tiny XOR patches, and I built the orchestrator behind ${pp("MC-Bench")}. Upstream, two of my fixes ship in Nous Research's <a href="https://github.com/NousResearch/hermes-agent/commit/d82a69b" target="_blank" rel="noreferrer">Hermes Agent</a>. In all: ${totalStars.toLocaleString("en-US")} GitHub stars across ${SITE.projects.length} projects.`])}
+  // `alias` keeps an old section anchor working: #projects lands on the first field, #investing on the calls.
+  { id: "research", alias: "projects", label: "ML research", side: "ML research", facts: [plural(fieldProjects("research").length, "project"), `${fieldStars("research").toLocaleString("en-US")} stars`], body: `
+      ${prose([`${pp("Inkling-2-Mini-Unbound + Prime")} is two open-weights releases on Thinking Machines Lab's Inkling 2 Mini, with about 300K downloads across their builds. ${pp("Dreamputer")} is a pre-registered negative result, and ${pp("LGM-1")} predicts how a group splits across the answers to a question.`, `Before that, ${pp("thimble")} put structured tool calling into a 48M-parameter model, ${pp("bankai")} adapts 1-bit LLMs with tiny XOR patches, and I built the orchestrator behind ${pp("MC-Bench")}.`])}
+      ${projectGroup("research")}
+      <p class="source">Hugging Face downloads and rebuilds as of 29 November 2026.</p>` },
+  { id: "tools", label: "AI tools", side: "AI tools", facts: [plural(fieldProjects("tools").length, "project"), `${fieldStars("tools").toLocaleString("en-US")} stars`], body: `
+      ${prose([`${pp("Tako")} is a native macOS terminal for running many Claude Code and Codex agents at once. Some of the rest finds a real audience: ${pp("modelgrep")} and ${pp("viberank")} both pull steady search traffic, and ${pp("homunculus")} helped inspire the learning system in everything-claude-code.`, `Upstream, two of my fixes ship in Nous Research's <a href="https://github.com/NousResearch/hermes-agent/commit/d82a69b" target="_blank" rel="noreferrer">Hermes Agent</a>. In all: ${totalStars.toLocaleString("en-US")} GitHub stars across ${SITE.projects.length} projects.`])}
       ${communityBand()}
-      <div class="projects" id="project-list">${projectGroups()}</div>
-      <button type="button" class="more" id="more" aria-expanded="false" aria-controls="project-list">Show more projects</button>
-      <p class="source">Search figures from Google Search Console, all data through 11 October 2026; viberank usage from viberank.app/api/stats.</p>
-      ${archive("earlier-work", "Earlier work", "Student projects · 2017–2020", "A few small builds from university: privacy experiments, hardware, and everyday utilities.", SITE.earlierProjects)}` },
-  { id: "investing", label: "Investing", side: "Investing", facts: [plural(SITE.investments.length, "public call"), years(SITE.investments)], body: `
-      ${prose([`I invest in public, and in writing. I bought ${ip("Venice")} around $2, when almost no one was talking about it, and sold near the $34 top. I called ${ip("NEAR")} at $1.30 as the settlement layer for agents, and found ${ip("Nillion")} while looking for private memory for my own agents.`])}
-      <ul class="list">${SITE.investments.map(investItem).join("")}</ul>
+      ${projectGroup("tools")}
+      <p class="source">Search figures from Google Search Console, all data through 11 October 2026; viberank usage from viberank.app/api/stats.</p>` },
+  { id: "crypto", label: "Crypto", side: "Crypto", facts: [plural(fieldProjects("crypto").length, "project"), plural(SITE.investments.length, "public call")], body: `
+      ${prose([`${pp("Pulsar")} is a research blockchain secured by useful GPU work, ${pp("cross-market-state-fusion")} trains a paper-trading agent on Binance order flow and Polymarket books, and ${pp("near-hydra")} gives agents one account across ten chains.`, `I also invest in public, and in writing. I bought ${ip("Venice")} around $2, when almost no one was talking about it, and sold near the $34 top. I called ${ip("NEAR")} at $1.30 as the settlement layer for agents, and found ${ip("Nillion")} while looking for private memory for my own agents.`])}
+      ${projectGroup("crypto", { label: "Built", blurb: "protocols, agents, and market tools" })}
+      <div class="group" id="investing"><div class="group-h"><h3>Public calls</h3><span>${years(SITE.investments)}</span></div>
+        <ul class="list">${SITE.investments.map(investItem).join("")}</ul></div>
       <p class="source">Prices and dates are as I posted them at the time; every link goes to the original post. <a href="https://x.com/nikshepsvn/status/2103137147117326662" target="_blank" rel="noreferrer">Full track record</a>. Not financial advice.</p>` },
+  { id: "earlier", label: "Earlier work", side: "Earlier work", facts: [plural(fieldProjects("experiments").length, "product"), plural(SITE.earlierProjects.length, "student project")], body: `
+      ${projectGroup("experiments", { label: "Earlier products" })}
+      ${archive("earlier-work", "Student projects", "2017–2020", "A few small builds from university: privacy experiments, hardware, and everyday utilities.", SITE.earlierProjects)}` },
   { id: "writing", label: "Writing", side: "Writing", facts: [plural(SITE.analysis.total.articles, "article"), `${SITE.essays.length} essays and reports`], body: `
       ${prose([`I write in public: ${SITE.analysis.total.articles} long-form pieces on X with ${SITE.analysis.total.views} views and ${SITE.analysis.total.bookmarks} bookmarks, from token deep dives to where AI is heading. For the longer arguments, start with ${ep("Control Surface")} or ${ep("Liquid Talent")}.`])}
       <div class="projects">
@@ -276,7 +287,7 @@ const renderPage = () => ({
       <p class="side-m">${c.facts.filter(Boolean).map((f) => `<span>${esc(f)}</span>`).join("")}</p>
       <i class="side-rail" aria-hidden="true"></i>
     </div>`}
-    <div class="body">${c.body}</div>
+    <div class="body"${c.alias ? ` id="${c.alias}"` : ""}>${c.body}</div>
   </section>`).join(""),
   nav: chapters.filter((c) => !c.hero).map((c) => `<a href="#${c.id}" data-nav="${c.id}">${c.label}</a>`).join("") + `<i class="nav-ink" id="nav-ink" aria-hidden="true"></i>`,
 });

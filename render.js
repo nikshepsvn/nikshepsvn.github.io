@@ -246,6 +246,7 @@ const venturesTile = () => tile("ventures", "t-ventures", "Ventures", SITE.ventu
         <span class="v-grid">${SITE.ventures.map((v) => `<span class="v-cell">${logoFor(v.name, v.url)}<span class="v-txt"><span class="v-name">${esc(v.name)}<small>${esc(v.status)}</small></span>${(v.tile || ["kpi"]).map((p) => `<span class="v-line">${lineHtml(lineOf(v, p))}</span>`).join("")}<span class="v-sum">${esc(sentences(v.summary)[0])}</span></span></span>`).join("")}</span>`);
 
 // The hero number taken `from` a project gets that project's tile: its stats, its featured proofs, its figure.
+// A phone shows the entry's first two results as text instead, since the chart's own lettering is too small there.
 const modelTile = () => {
   const p = entryOf(m.stats.find((x) => x.from).from);
   const f = p.figure;
@@ -254,6 +255,7 @@ const modelTile = () => {
         <span class="bigs">${big(p.stats[0].value, p.stats[0].label)}</span>
         <span class="m-sub"><span>${esc(p.asOf)}</span>${p.stats.slice(1, 3).map((x) => `<span><b>${esc(x.value)}</b> ${esc(x.label)}</span>`).join("")}</span>
         <span class="m-proofs">${proofs.map((w) => `<span>${esc(w.label)}</span>`).join("")}</span>
+        <span class="m-results">${(p.wins || []).slice(0, 2).map((w) => `<span>${esc(w.label)}</span>`).join("")}</span>
         ${f ? `<span class="m-fig"><img src="figures/${f.file}-720.webp" srcset="figures/${f.file}-320.webp 320w, figures/${f.file}-720.webp 720w" sizes="(max-width: 700px) calc(100vw - 64px), 480px" alt="" width="${f.w}" height="${f.h}" decoding="async"></span>` : ""}`);
 };
 

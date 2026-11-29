@@ -90,7 +90,7 @@ No fact was added. The wording below is new; each part restates something the pa
 
 - **Hero numbers.** "790K+ search impressions" gave way to "~300K model downloads, 29 Nov 2026". The number and the date are read from the Inkling entry (its first stat and its `asOf`), so they cannot drift from it. The search figures still appear on the modelgrep and viberank entries.
 - **Selected work.** Five cards under the hero, listed by entry id in `featured` in `content.js`. A card holds no text of its own: the large line is one of the entry's own stats, its headline number, one of its sourced results or a sentence of its summary; the line under it is the first other sentence of the summary; the links are two of the entry's existing source links. Each entry also stays in its own list.
-- **Descriptions.** The meta, Open Graph, X and structured-data descriptions are written once, as `meta.description` in `content.js`, and `build.mjs` copies that line into the page head. The share card (`og.png`) was not redrawn and still carries the earlier sentence and the search number.
+- **Descriptions.** The meta, Open Graph, X and structured-data descriptions are written once, as `meta.description` in `content.js`, and `build.mjs` copies that line into the page head. The page title is built the same way, from `meta.title` and `meta.tagline`. The share card (`og.png`, drawn from `og-template.html`) carries the same first line and "~300K model downloads" in place of the search number; it is a fixed image, so it is redrawn by hand when either changes.
 
 ## Writing and archive additions
 

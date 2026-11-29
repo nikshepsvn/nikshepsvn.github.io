@@ -32,6 +32,8 @@ window.SITE = {
       url: "",
     },
     title: "Nikshep Saravanan",
+    // Follows the name in the browser tab and in search results.
+    tagline: "Founder and engineer, two exits",
     description:
       "Founder and engineer in Toronto with two exits, formerly a tech lead at Instacart. I build products, train small models, and publish what I find, including what fails. Featured in Bloomberg and Business Insider.",
     url: "https://nikshepsvn.com/",

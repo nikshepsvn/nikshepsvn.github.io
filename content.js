@@ -40,11 +40,12 @@ window.SITE = {
     ogImage: "https://nikshepsvn.com/og.png",
   },
 
-  // "Selected work", the tier under the hero: entries by id, in display order. Reorder, swap or remove lines freely.
-  // Every word on a card is read from the entry itself, and the entry also stays in its own list further down.
-  //   kind    the label beside the name
-  //   lead    which of the entry's own lines is set large: "stats.0", "kpi", "wins.1", or "summary.1" (its second sentence)
-  //   proofs  which of its source links show: positions in the entry's wins (projects) or metrics (ventures)
+  // Featured works: each gets a line on the home page's tiles (the model tile, the research tile, the open-source
+  // tile, the ventures tile). Entries by id; every word shown is read from the entry itself.
+  //   kind    what the work is
+  //   lead    which of the entry's own lines is its headline: "stats.0", "kpi", "wins.1", or "summary.1" (its second sentence).
+  //           A summary sentence is too long for a tile, so an entry led by one also carries a short `result`.
+  //   proofs  which of its source links the tile repeats: positions in the entry's wins (projects) or metrics (ventures)
   featured: [
     { id: "P-23", kind: "model", lead: "stats.0", proofs: [0, 2] },
     { id: "P-04", kind: "model", lead: "wins.0", proofs: [1, 2] },
@@ -53,7 +54,8 @@ window.SITE = {
     { id: "V-02", kind: "venture", lead: "kpi", proofs: [0, 2] },
   ],
 
-  // Professional experience. `featured` roles get full cards; the rest are compact rows.
+  // Professional experience. `tile` picks the role's strongest lines for the Experience tile, by path into the role:
+  // "role", "highlights.0", or "description.last" (the description's last sentence). Roles without one show only their logo.
   experience: [
     {
       id: "X-01",
@@ -64,6 +66,7 @@ window.SITE = {
       description: "Built HumanPlane through the Kalshi Builder Fellowship, integrating prediction markets via DFlow and working with the crypto and engineering teams.",
       domain: "kalshi.com",
       url: "https://kalshi.com",
+      tile: ["role", "highlights.0"],
       highlights: [
         {"label": "Kalshi grant recipient", "url": "https://www.linkedin.com/in/nikshepsvn", "source": "Public career profile"},
         {"label": "DFlow integration", "url": "https://www.linkedin.com/in/nikshepsvn", "source": "Public career profile"},
@@ -80,6 +83,7 @@ window.SITE = {
       description: "Led 10+ engineers across Enterprise Ads. Scaled measurement and experimentation, shipped multi-touch attribution, and helped launch the first Carrot Ads partner.",
       domain: "instacart.com",
       url: "https://instacart.com",
+      tile: ["highlights.0", "highlights.1"],
       highlights: [
         {"label": "4 engineering awards", "url": "https://www.linkedin.com/in/nikshepsvn", "source": "Public career profile"},
         {"label": "Company-wide Grow the Pie award", "url": "https://www.linkedin.com/in/nikshepsvn", "source": "Public career profile"},
@@ -109,6 +113,7 @@ window.SITE = {
       description: "Rebuilt financial-data ETL as a Scala/Spark pipeline with batch and streaming modes, replacing legacy Java and Kotlin jobs. Received a full-time return offer.",
       domain: "coinbase.com",
       url: "https://coinbase.com",
+      tile: ["description.last"],
       highlights: [
         {"label": "Terabytes processed daily", "url": "https://www.linkedin.com/in/nikshepsvn", "source": "Public career profile"},
         {"label": "Batch + streaming", "url": "https://www.linkedin.com/in/nikshepsvn", "source": "Public career profile"},
@@ -161,6 +166,7 @@ window.SITE = {
       description: "Six internships during the program. Dean’s Honour List, President’s Scholarship of Distinction, and Velocity Entrepreneurial Residence.",
       domain: "uwaterloo.ca",
       url: "https://uwaterloo.ca",
+      tile: ["role", "highlights.0"],
       highlights: [
         "Dean’s Honour List",
         "President’s Scholarship of Distinction",
@@ -171,6 +177,7 @@ window.SITE = {
 
   // Experiments — startups & closed-source products I've built.
   // Metrics may be text or { label, url, source } objects linking to supporting evidence.
+  // `tile` picks the lines the Ventures tile shows ("kpi" or "metrics.N"); without it, the kpi.
   ventures: [
     {
       id: "V-01",
@@ -211,6 +218,7 @@ window.SITE = {
         {"label": "ERC-8004 identity + escrow", "url": "https://moltlaunch.com/docs/protocol/overview", "source": "Project documentation"},
       ],
       url: "https://moltlaunch.com",
+      tile: ["kpi", "metrics.0"],
       detail: {
         paragraphs: [
           "Moltlaunch V2 was a Fiverr for agents — a work protocol where autonomous agents could post jobs, bid on work, and get paid through custom escrow. Job matching, payment infrastructure, and reputation all built in.",
@@ -266,6 +274,8 @@ window.SITE = {
       summary:
         "Autonomous AI influencer platform for crypto tokens & communities. Acquired pre-launch.",
       kpi: { value: "$5M+", label: "post-acquisition token market cap" },
+      // The kpi is the token's value after the sale, not a sale price, so the tile shows the outcome instead.
+      tile: ["metrics.0"],
       metrics: [
         {"label": "Acquired before launch", "url": "https://www.linkedin.com/in/nikshepsvn", "source": "Public career profile"},
         {"label": "Autonomous social agents", "url": "https://www.linkedin.com/in/nikshepsvn", "source": "Public career profile"},
@@ -297,6 +307,8 @@ window.SITE = {
   // Source-linked highlights researched 2026-09-25; see docs/portfolio-sources.md.
   // `repo` identifies the project itself; citations must not drive star counts.
   // `figure` is a published chart or screenshot shown in the entry's details panel: files in figures/, kept on one line.
+  // `result` is an optional short line for a tile, built only from words already in the entry's summary and wins
+  // (render.js refuses to build otherwise). Without it a tile shows the featured lead or the first win.
   projects: [
     {
       id: "P-23",
@@ -328,6 +340,7 @@ window.SITE = {
       forks: 0,
       url: "https://github.com/nikshepsvn/dreamputer",
       summary: "Pre-registered experiments on whether a Qwen model gains from skills learned on an exact RV32 computer compiled into its weights. A negative result: writing the computer's 32 values as text beat injecting them into the model by 16.6 points. Builds on Divyansh Agrawal's Qwenputer.",
+      result: "Negative result: text beat injection by 16.6 points",
       wins: [
         {"label": "Paper: Just Write It Down", "url": "https://github.com/nikshepsvn/dreamputer/blob/master/docs/paper/paper.pdf", "source": "Project paper"},
         {"label": "Text beats injection by 16.6 pts", "url": "https://github.com/nikshepsvn/dreamputer/blob/master/docs/paper/paper.pdf", "source": "Project paper"},

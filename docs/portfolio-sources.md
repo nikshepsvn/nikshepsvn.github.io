@@ -89,7 +89,20 @@ No fact was added. The wording below is new; each part restates something the pa
 | "publish what I find, including what fails" | Dreamputer, published as a negative result; LGM-1, which reports where frontier models beat it; the Writing section |
 
 - **Hero numbers.** "790K+ search impressions" gave way to "~300K model downloads, 29 Nov 2026". The number and the date are read from the Inkling entry (its first stat and its `asOf`), so they cannot drift from it. The search figures still appear on the modelgrep and viberank entries.
-- **Selected work.** Five cards under the hero, listed by entry id in `featured` in `content.js`. A card holds no text of its own: the large line is one of the entry's own stats, its headline number, one of its sourced results or a sentence of its summary; the line under it is the first other sentence of the summary; the links are two of the entry's existing source links. Each entry also stays in its own list.
+- **Selected work.** Five cards under the hero, listed by entry id in `featured` in `content.js`. A card holds no text of its own: the large line is one of the entry's own stats, its headline number, one of its sourced results or a sentence of its summary; the line under it is the first other sentence of the summary; the links are two of the entry's existing source links. Each entry also stays in its own list. (Replaced on 30 November 2026 by the tiles below; `featured` still picks which works get a line.)
+
+## Home page tiles (30 November 2026)
+
+The home page became a grid of tiles, one per facet, each opening that facet's full list. No fact was added. Every tile line is one of the entry's own lines, chosen in `content.js`:
+
+| Tile line | Where it comes from |
+| --- | --- |
+| Dreamputer: "Negative result: text beat injection by 16.6 points" | New `result` field: a shortening of its summary ("A negative result: writing the computer's 32 values as text beat injecting them into the model by 16.6 points") and its sourced win "Text beats injection by 16.6 pts" (project paper). `render.js` refuses a `result` that uses a word the entry's summary and wins do not. |
+| SoulBazaar: "Acquired before launch" | Its first metric (public career profile). The tile no longer shows "$5M+" beside "acquired": that figure is the token's market cap after the acquisition, not a sale price, and stays labelled as such in the entry. |
+| HumanPlane "$250K+ platform volume", Moltlaunch "$50M+ platform volume" and "$300K+ platform revenue" | Each venture's kpi with its own label, and Moltlaunch's first metric (public founder profile). |
+| viberank "$20.3M API-equivalent spend measured" | Its featured lead, `stats.2` (viberank.app/api/stats). |
+| Experience lines (Instacart awards, Coinbase return offer, Kalshi Builder Fellow and grant, Waterloo degree and Dean's Honour List) | Each role's `tile` paths into its own role, highlights and description (public career profile). |
+| "1,539 GitHub stars across 27 projects" | The sum of every project's `stars`, as before; the count is the number of project entries. |
 - **Descriptions.** The meta, Open Graph, X and structured-data descriptions are written once, as `meta.description` in `content.js`, and `build.mjs` copies that line into the page head. The page title is built the same way, from `meta.title` and `meta.tagline`. The share card (`og.png`, drawn from `og-template.html`) carries the same first line and "~300K model downloads" in place of the search number; it is a fixed image, so it is redrawn by hand when either changes.
 
 ## Writing and archive additions

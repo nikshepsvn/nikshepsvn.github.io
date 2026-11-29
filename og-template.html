@@ -3,44 +3,52 @@
 <head>
 <meta charset="UTF-8" />
 <title>OG</title>
-<!-- Rendered at 1200×630 to produce og.png (link previews on X, LinkedIn, Slack). -->
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,450&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+<!-- Rendered at 1200×630 to produce og.png (link previews on X, LinkedIn, Slack).
+     Serve the site folder over HTTP and screenshot this page at that size; the fonts, the mark and the
+     contour still are the site's own files. The numbers are the hero's fixed ones: the star count changes
+     daily, so it stays off the card. -->
 <style>
+  @font-face { font-family: "Newsreader"; font-style: normal; font-weight: 300 600; src: url("fonts/newsreader-normal-latin.woff2") format("woff2"); }
+  @font-face { font-family: "Hanken Grotesk"; font-style: normal; font-weight: 400 600; src: url("fonts/hanken-grotesk-normal-latin.woff2") format("woff2"); }
   :root { color-scheme: light; }
   html, body { margin: 0; padding: 0; }
   body {
-    width: 1200px; height: 630px; overflow: hidden;
-    background: #f7f6f2; color: #252b27;
+    position: relative; width: 1200px; height: 630px; overflow: hidden; box-sizing: border-box;
+    padding: 50px 72px 54px;
+    background: #f7f6f2; color: #1c221e;
     font-family: "Hanken Grotesk", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
-    display: flex; flex-direction: column; justify-content: space-between;
-    padding: 72px 88px; box-sizing: border-box;
+    display: flex; flex-direction: column;
   }
-  .top { display: flex; align-items: center; gap: 18px; font-size: 26px; font-weight: 600; }
-  .top svg { width: 56px; height: 56px; }
-  .status { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 500; color: #4d554f; background: #f0f1ea; border: 1px solid #dedfd6; border-radius: 999px; padding: 8px 18px 8px 14px; }
-  .status i { width: 10px; height: 10px; border-radius: 50%; background: #648465; }
-  h1 { margin: 0; font-family: "Newsreader", Georgia, serif; font-weight: 400; font-size: 60px; line-height: 1.18; letter-spacing: -.015em; max-width: 980px; }
-  h1 b { font-weight: 450; color: #42624d; }
-  .stats { display: flex; gap: 56px; padding-top: 28px; border-top: 1px solid #dedfd6; }
-  .stat b { display: block; font-family: "Newsreader", Georgia, serif; font-weight: 450; font-size: 44px; line-height: 1; }
-  .stat span { display: block; margin-top: 8px; font-size: 18px; color: #656d63; }
+  /* The page's contour field, as its captured still: faint under the words, fuller toward the open corner. */
+  .field { position: absolute; inset: 0; background: url("field-still.webp") 60% 40% / 1500px auto no-repeat; opacity: .5; -webkit-mask-image: linear-gradient(115deg, rgba(0, 0, 0, .34) 0%, rgba(0, 0, 0, .34) 52%, #000 100%); mask-image: linear-gradient(115deg, rgba(0, 0, 0, .34) 0%, rgba(0, 0, 0, .34) 52%, #000 100%); }
+  body > :not(.field) { position: relative; }
+  .top { display: flex; align-items: center; justify-content: space-between; font-size: 23px; font-weight: 500; color: #3e4740; }
+  .top svg { width: 46px; height: 46px; color: #3d6249; }
+  h1 { margin: 34px 0 0 -6px; font-family: "Newsreader", Georgia, serif; font-optical-sizing: auto; font-weight: 400; font-size: 136px; line-height: .95; letter-spacing: -.045em; white-space: nowrap; }
+  .status { display: flex; align-items: center; gap: 13px; margin: 22px 0 0; font-size: 26px; color: #3e4740; }
+  .status i { width: 12px; height: 12px; border-radius: 50%; background: #3d6249; }
+  .status b { font-weight: 600; color: #1c221e; }
+  .statement { margin: 26px 0 0; max-width: 900px; font-family: "Newsreader", Georgia, serif; font-optical-sizing: auto; font-size: 37px; line-height: 1.22; letter-spacing: -.012em; text-wrap: balance; }
+  .stats { display: flex; gap: 76px; margin-top: auto; }
+  .stat b { display: block; font-family: "Newsreader", Georgia, serif; font-weight: 400; font-size: 46px; line-height: 1; letter-spacing: -.02em; }
+  .stat span { display: block; margin-top: 9px; font-size: 20px; color: #565e55; }
 </style>
 </head>
 <body>
+  <div class="field"></div>
   <div class="top">
-    <svg viewBox="0 0 48 48" aria-hidden="true" style="color:#42624d"><use href="logos/personal-mark.svg#mark"/></svg>
-    Nikshep Saravanan
-    <span class="status"><i></i>Building a consumer product, in stealth</span>
+    <svg viewBox="0 0 48 48" aria-hidden="true"><use href="logos/personal-mark.svg#mark"/></svg>
+    <span>nikshepsvn.com</span>
   </div>
-  <h1>I explore ideas<br /><b>by building them.</b></h1>
+  <h1>Nikshep Saravanan</h1>
+  <p class="status"><i></i><span>Building a consumer product, <b>in stealth</b></span></p>
+  <p class="statement">I explore ideas by building them, at the edges of AI, crypto, and markets.</p>
   <div class="stats">
     <div class="stat"><b>2</b><span>exits</span></div>
     <div class="stat"><b>$50M+</b><span>protocol volume</span></div>
     <div class="stat"><b>790K+</b><span>search impressions</span></div>
-    <div class="stat"><b>1,486</b><span>GitHub stars</span></div>
+    <div class="stat"><b>1.2M</b><span>article views</span></div>
   </div>
 </body>
 </html>

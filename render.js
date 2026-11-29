@@ -241,9 +241,25 @@ const tile = (href, cls, label, count, inner) => `
 const big = (value, labelText) => `<span class="big"><b>${esc(value)}</b><small>${esc(labelText)}</small></span>`;
 const named = (logo, name, line) => `<span class="res">${logo}<span class="res-t"><span class="res-n">${esc(name)}</span><span class="res-f">${line}</span></span></span>`;
 
-const venturesTile = () => tile("ventures", "t-ventures", "Ventures", SITE.ventures.length, `
-        <span class="bigs">${big(stat("exits").value, stat("exits").label)}${big(stat("protocol volume").value, stat("protocol volume").label)}</span>
-        <span class="v-grid">${SITE.ventures.map((v) => `<span class="v-cell">${logoFor(v.name, v.url)}<span class="v-txt"><span class="v-name">${esc(v.name)}<small>${esc(v.status)}</small></span>${(v.tile || ["kpi"]).map((p) => `<span class="v-line">${lineHtml(lineOf(v, p))}</span>`).join("")}<span class="v-sum">${esc(sentences(v.summary)[0])}</span></span></span>`).join("")}</span>`);
+// Ventures: one result card each (what it was, how it ended, its key number). The two headline numbers carry
+// the logos of the ventures they come from, so the headline and the cards read as one statement.
+const isExit = (v) => /^(exited|acquired)$/.test(v.status);
+const capitalise = (s) => s[0].toUpperCase() + s.slice(1);
+const bigFrom = (s, from) => `<span class="big"><b>${esc(s.value)}</b><small>${esc(s.label)}${from.length ? `<span class="v-who">${from.map((v) => logoFor(v.name, v.url)).join("")}</span>` : ""}</small></span>`;
+const ventureKey = (f) => f.value ? `<b>${esc(f.value)}</b><small>${esc(f.label)}</small>` : `<b class="is-text">${esc(f.label)}</b>`;
+const ventureCard = (v) => {
+  const [key, ...more] = (v.tile || ["kpi"]).map((p) => lineOf(v, p));
+  return `<span class="v-cell${isExit(v) ? " is-exit" : ""}"><span class="v-top">${logoFor(v.name, v.url)}<span class="v-name">${esc(v.name)}</span><span class="v-badge">${esc(capitalise(v.status))}</span></span><span class="v-sum">${esc(sentences(v.summary)[0])}</span><span class="v-key">${ventureKey(key)}</span>${more.map((f) => `<span class="v-line">${lineHtml(f)}</span>`).join("")}</span>`;
+};
+const venturesTile = () => {
+  const exits = SITE.ventures.filter(isExit);
+  const volume = stat("protocol volume");
+  // The logos appear only while the data agrees with the headline: as many exited ventures as the stat counts.
+  const exitLogos = String(exits.length) === stat("exits").value ? exits : [];
+  return tile("ventures", "t-ventures", "Ventures", SITE.ventures.length, `
+        <span class="bigs">${bigFrom(stat("exits"), exitLogos)}${bigFrom(volume, SITE.ventures.filter((v) => v.kpi?.value === volume.value))}</span>
+        <span class="v-grid">${SITE.ventures.map(ventureCard).join("")}</span>`);
+};
 
 // The hero number taken `from` a project gets that project's tile: its stats, its featured proofs, its figure.
 // A phone shows the entry's first two results as text instead, since the chart's own lettering is too small there.

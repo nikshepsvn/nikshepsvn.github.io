@@ -77,6 +77,21 @@ The page was redesigned without changing its facts. Every number, date, name and
 
 - **Background.** The contour lines behind the page are drawn in the browser by `field.js` (WebGL). `field-still.webp` is one captured frame of the same drawing, shown where WebGL or JavaScript is unavailable.
 
+## First line and selected work (29 November 2026)
+
+No fact was added. The wording below is new; each part restates something the page already sourced.
+
+| Wording | Where it comes from |
+| --- | --- |
+| "Founder and engineer with two exits" | The Ventures section: RealmPlay (exited) and SoulBazaar (acquired before launch); the hero already counted 2 exits |
+| "formerly a tech lead at Instacart" | The Instacart role, Senior SWE / Tech Lead, 2021 to 2024 (public career profile) |
+| "I build products, train small models" | The product entries (viberank, modelgrep, HumanPlane, Moltlaunch); thimble (48M parameters) and the LoRAs in the Inkling and LGM-1 entries |
+| "publish what I find, including what fails" | Dreamputer, published as a negative result; LGM-1, which reports where frontier models beat it; the Writing section |
+
+- **Hero numbers.** "790K+ search impressions" gave way to "~300K model downloads, 29 Nov 2026". The number and the date are read from the Inkling entry (its first stat and its `asOf`), so they cannot drift from it. The search figures still appear on the modelgrep and viberank entries.
+- **Selected work.** Five cards under the hero, listed by entry id in `featured` in `content.js`. A card holds no text of its own: the large line is one of the entry's own stats, its headline number, one of its sourced results or a sentence of its summary; the line under it is the first other sentence of the summary; the links are two of the entry's existing source links. Each entry also stays in its own list.
+- **Descriptions.** The meta, Open Graph, X and structured-data descriptions are written once, as `meta.description` in `content.js`, and `build.mjs` copies that line into the page head. The share card (`og.png`) was not redrawn and still carries the earlier sentence and the search number.
+
 ## Writing and archive additions
 
 | Entry | Supported description | Source |

@@ -356,7 +356,9 @@ a.tile:active { transform: translateY(0); }
   .logo-row .logo { --s: 28px; }
   .t-experience .results, .t-earlier .results { grid-template-columns: 1fr 1fr; gap: 8px 12px; }
   .t-contact { padding: 12px 14px; }
-  .links { grid-template-columns: 1fr 1fr; gap: 0 6px; }
+  /* The X line (handle plus followers) and the email are too long for half a phone: each takes a full row. */
+  .links { grid-template-columns: 1fr 1fr; grid-auto-flow: dense; gap: 0 6px; }
+  .links a:nth-child(2), .links a:nth-child(4) { grid-column: 1 / -1; }
   .links a { padding: 4px 6px; font-size: 13px; }
   .foot { padding-top: 18px; }
   .facets { margin-top: 48px; gap: 56px; }

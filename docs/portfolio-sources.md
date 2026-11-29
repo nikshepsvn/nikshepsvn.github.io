@@ -57,7 +57,25 @@ The project list is now filed by field (ML research, AI tools, Crypto) instead o
 
 - Dreamputer, LGM-1 and Pulsar repositories were private at the time of writing and are made public before this deploys; they show 0 stars until the daily refresh reads them.
 - nokeep appears only as the publisher of the Inkling releases. It is not listed as a venture.
-- The five new entries have no project artwork yet and use the monogram tile the page already uses for logo-less ventures.
+- The five new entries have artwork since the redesign below: four icons in the house style, and Tako's own mark.
+
+## Redesign of 29 November 2026
+
+The page was redesigned without changing its facts. Every number, date, name and link in `content.js` is as it was; the only additions there are the `figure` fields below.
+
+- **Details panels.** An entry with more than three proof links, a repository or a figure opens in place. The panel lists every proof link the entry already had in `content.js`, each with the source name recorded beside it there, plus the release month, the star count and the repository address. The row under a closed entry still shows the first three.
+- **Star counts.** A repository the daily refresh has not counted yet shows its address instead of a zero. `.github/scripts/refresh-stars.mjs` reads `content.js` as before; `figure` sits on one line so its parser is unaffected.
+- **Figures.** Five entries show a figure in their panel and a small copy beside their summary. Each is the project's own published image, converted to WebP at 320, 720 and 1440 pixels wide and otherwise unaltered.
+
+| Entry | Figure | Origin |
+| --- | --- | --- |
+| Inkling-2-Mini-Unbound + Prime | Prime against the original Inkling 2 Mini on 15 debugging tasks | `charts/banner_prime_v3.png` in the [model repository](https://huggingface.co/nokeepai/Inkling-2-Mini-Unbound) |
+| Dreamputer | The headline result and the learner's route through a maze | `assets/readme/hero.png` in the [repository](https://github.com/nikshepsvn/dreamputer) |
+| LGM-1 | The benchmark result | `assets/readme/hero.png` in the [repository](https://github.com/nikshepsvn/lgm-1) |
+| Pulsar | Finality on the seven-node devnet | `assets/readme/finality.png` in the [repository](https://github.com/nikshepsvn/pulsar) |
+| Tako | The workspace | `images/workspace.png` on the [project page](https://nikshepsvn.com/tako/) |
+
+- **Background.** The contour lines behind the page are drawn in the browser by `field.js` (WebGL). `field-still.webp` is one captured frame of the same drawing, shown where WebGL or JavaScript is unavailable.
 
 ## Writing and archive additions
 
@@ -91,6 +109,8 @@ The archived projects are separate from the 22 curated projects and their aggreg
 ## Artwork
 
 Since 13 October 2026, 18 of the 22 project icons are Swiss two-tone logomarks made with Recraft V4 on Venice. This art direction was picked from three rendered options. Each mark has its own hand-written prompt that combines the project's name with what it does: thimble's dome is drawn from JSON braces, blindchat is a closed eye in a speech bubble, clip-fun is a paperclip bent into a play button. Every mark uses two colors, a strong silhouette, and faint paper grain. The prompts live in `docs/project-icon-prompts.py`. Each icon is the better of two or three variants, exported as 128px WebP. modelgrep, viberank, moltlaunch, and MC-Bench keep their real brand marks as SVG.
+
+On 29 November 2026 four more icons were made the same way (Recraft V4 on Venice, one image each, 0.05 USD apiece, prompts in the same file): Pulsar is a star with two opposed beams, Inkling-2-Mini-Unbound + Prime an ink drop slipping out of a broken ring, Dreamputer a microchip with a crescent moon cut from it, and LGM-1 a circle divided into three unequal shares. No prompt names a person or a company. Tako uses its own published octopus mark from the project page, centred on a dark tile. That makes 22 generated icons, 4 SVG brand marks and 1 project mark across the 27 entries.
 
 Earlier, hand-drawn SVG notes (still apply to the remaining SVGs): All 22 project entries have custom SVG files in `logos/projects/`, built on a 48×48 grid with a 12-unit corner radius. Marks use broad silhouettes and shared optical weight, and are inspected at 20px, 32px, and 64px on light and dark backgrounds. Original employer and venture logos remain separate. External SVG images isolate gradient IDs when a project appears in both prose and a list.
 

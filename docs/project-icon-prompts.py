@@ -107,6 +107,30 @@ PROMPTS = {
         "Solid midnight-indigo background. A lavender crescent moon drawn entirely from parallel diagonal stripes of equal "
         "width with even gaps between them, as if woven on a loom. The stripes stop crisply at the crescent's outline."
     ),
+    # pulsar: a research blockchain named for a spinning star. The star and its two opposed beams, seen from above.
+    "pulsar": (
+        "Solid deep-space navy background. A sky-blue mark: one solid circle at the exact center, the star, with two long "
+        "tapered beams leaving it in opposite directions along one diagonal, toward the upper right and the lower left, "
+        "each beam a clean wedge that widens away from the star, like a lighthouse seen from above."
+    ),
+    # inkling-2-mini-unbound-prime: a model with its refusals removed. An ink drop slipping out of a broken ring.
+    "inkling-2-mini-unbound-prime": (
+        "Solid deep ink-blue background. A warm-amber mark: one thick ring, a bold circle outline, broken by a single clean "
+        "gap at the upper right. A solid amber teardrop, an ink drop, sits just outside the gap, as if it has slipped free "
+        "of the ring."
+    ),
+    # dreamputer: skills learned on a computer compiled into a model's weights. A microchip that dreams.
+    "dreamputer": (
+        "Solid dusty-rose background. A bold midnight-navy rounded square, a microchip, with three short stubby pins on "
+        "each of its four sides. Knocked out of the center of the chip, in the dusty-rose background color: one clean "
+        "crescent moon."
+    ),
+    # lgm-1: predicts what share of a group picks each answer. One circle divided into unequal shares.
+    "lgm-1": (
+        "Solid saffron-yellow background. One bold black circle divided like a pie chart into three unequal wedges, roughly "
+        "one half, one third and one sixth, separated by thin even gaps of the yellow background color that meet at the "
+        "center. The smallest wedge is pulled slightly outward from the circle."
+    ),
 }
 
 

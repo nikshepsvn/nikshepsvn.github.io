@@ -316,7 +316,7 @@ window.SITE = {
       group: "research",
       date: "2026-11",
       tag: "open weights · refusal removal · lora",
-      stars: 36,
+      stars: 38,
       forks: 3,
       url: "https://huggingface.co/nokeepai/Inkling-2-Mini-Unbound",
       summary: "Two open-weights releases built on Thinking Machines Lab's Inkling 2 Mini, published under nokeep. Unbound is the same model with its refusals removed. Prime is a LoRA trained only on harmless tasks that teaches the model to stop over-thinking and act.",

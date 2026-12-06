@@ -938,11 +938,24 @@ Once you see this, you start noticing two habits almost every heavy agent user d
 
 Some people learn to just sit and wait while an agent drifts off-track for four minutes, afraid to touch it while it's cooking. Everyone else hits \`Esc\`, assumes the resume was clean, watches the session degrade three turns later, blames the model, and starts over with \`/clear\`.
 
+## What People Are Actually Hitting in the Wild
+
+This isn't theoretical. Browse the issue trackers for \`anthropics/claude-code\` and \`openai/codex\` and you see the exact failure modes repeating across thousands of real sessions.
+
+In \`claude-code\` (issues \`#3003\`, \`#5705\`, \`#21041\`), interrupting mid-tool can leave an assistant \`tool_use\` block saved in the transcript without its matching \`tool_result\` — permanently bricking the thread with an \`API Error 400\` on every subsequent message. In \`#97705\`, pushing a queued steering message through via "Send now" triggers a blanket interrupt that kills unrelated background subagents as collateral damage. In \`#12439\`, SDK builders explicitly ask for \`onInterruptStart\` lifecycle hooks and \`preservePartialResults: true\` so a stopped run stops throwing away partial output.
+
+On the \`openai/codex\` side, interrupting PTY shell commands regularly leaves orphaned child processes — headless Playwright browsers, dev servers, or MCP sidecars — spinning behind a dead shell wrapper (tracked across \`process_group.rs\`), while interrupting and steering in the desktop app can wedge a turn permanently in a "Thinking" state.
+
+> Every time I hit Esc mid-bash to redirect an agent, I'm gambling on whether it remembers half the migration ran — or whether I just quietly poisoned the next ten turns.
+> — The recurring complaint across Claude Code, Codex, and Cursor threads
+
+![2x2 visual breakdown of four documented interrupt edge cases: orphaned tool_use HTTP 400 brick, collateral subagent kill, zombie child process and lockfile, and the /rewind Bash blind spot | Figure 2: Four edge cases that silently poison sessions across Claude Code and Codex.](/figures/interrupt-edge-cases)
+
 To be fair, current harnesses have solved the easy half of this problem. Cursor cleanly splits steer (\`Enter\`), queue (\`Tab\`), and stop (\`Esc\`). Claude Code queues messages mid-run and adds \`/rewind\`. Codex separates \`turn/steer\`, \`turn/interrupt\`, and queue modes in its protocol. Amp and OpenCode ship FIFO message queues and git-backed \`/undo\`.
 
-Between short, clean file reads and edits, mid-turn steering works well. The moment a long-running or mutating shell tool is in flight, every single one of them drops you right back into the wait-or-amnesia trap. Browse open issues on \`claude-code\` or \`codex\` and you see the exact scars: orphaned tool calls corrupting sessions, dropped partial stdout, and requests for interrupt lifecycle hooks.
+Between short, clean file reads and edits, mid-turn steering works well. The moment a long-running or mutating shell tool is in flight, every single one of them drops you right back into the wait-or-amnesia trap.
 
-![Comparison table of Cursor, Claude Code, Codex CLI, Amp and OpenCode showing steer and queue solved while Bash rollback and structured interrupt post-mortems remain gaps, above three missing harness primitives | Figure 2: Where current coding-agent harnesses stop — and the three boring systems primitives that close the gap.](/figures/interrupt-harnesses)
+![Comparison table of Cursor, Claude Code, Codex CLI, Amp and OpenCode showing steer and queue solved while Bash rollback and structured interrupt post-mortems remain gaps, above three missing harness primitives | Figure 3: Where current coding-agent harnesses stop — and the three boring systems primitives that close the gap.](/figures/interrupt-harnesses)
 
 ## Three Primitives That Fix It
 
@@ -950,11 +963,36 @@ Right now, the only workaround is manual: queue or steer instead of hitting \`Es
 
 The user shouldn't have to remember that. Three boring systems primitives eliminate the bug at the harness layer.
 
-First, auto-background every command past a few seconds into a named task handle. If a three-minute build or test suite detaches after five seconds, the agent wakes up and stays steerable immediately, and you can inspect or selectively kill one job without nuking the whole turn.
+First, **auto-background every command past a few seconds** into a named process-group task handle. A three-minute build should never freeze the human control surface:
 
-Second, inject structured interrupt metadata automatically on the next turn. If the user stopped plain text streaming, say so — zero verification overhead. If they killed a mutating tool or shell command, hand the model the exact cut-off boundary, partial stdout, exit signal, and still-running background tasks. Only trigger automatic state verification when a mutating step was interrupted.
+\`\`\`ts:primitive-01-auto-background.ts
+// Detach long tools after 5s so the agent stays steerable.
+const outcome = await Promise.race([
+  runInProcessGroup(cmd),
+  after(5_000, () => detachAsTask(cmd)),
+]);
+// Returns { status: "running", taskId }. The user can
+// redirect, keep working, or kill(taskId) cleanly.
+\`\`\`
 
-Third, treat git worktrees and idempotent scripts as the real transaction layer, instead of pretending file-edit snapshots cover Bash.
+Second, **inject structured interrupt metadata automatically on the next turn.** If the user stopped plain text streaming, say so — zero verification overhead. If they killed a mutating tool or shell command, hand the model the exact cut-off boundary instead of a bare \`[interrupted]\`:
+
+\`\`\`json:primitive-02-interrupt-context.json
+{
+  "interrupted_during": "tool_call",
+  "tool": "bash",
+  "command": "npm run db:migrate && npm test",
+  "elapsed_ms": 11400,
+  "signal": "SIGTERM",
+  "partial_stdout_tail": "004_users.sql... OK\\n005_sessions...",
+  "git_dirty_delta": ["M src/db/client.ts", "?? .git/index.lock"],
+  "surviving_tasks": [{ "id": "task-19", "cmd": "vite :5173" }]
+}
+\`\`\`
+
+That ten-line payload is the difference between a model flying blind and a model that immediately notices a half-applied migration and cleans it up before writing another line of code.
+
+Third, **treat git worktrees and idempotent scripts as the real transaction layer**, instead of pretending native file-edit snapshots cover Bash or remote side effects.
 
 In [Control Surface](/writing/control-surface/), I argued that the bottleneck in AI isn't model intelligence anymore — it's the interface between one human and many running agents.
 

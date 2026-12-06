@@ -60,8 +60,12 @@ const essayBody = (body) => {
   for (const part of parts) {
     if (!part.trim()) continue;
     if (part.startsWith("```") && part.endsWith("```")) {
+      const header = (part.match(/^```([^\n]*)\n/) || ["", ""])[1].trim();
+      const label = header.includes(":") ? header.slice(header.indexOf(":") + 1).trim() : "";
       const code = part.replace(/^```[^\n]*\n?/, "").replace(/\n?```$/, "");
-      blocks.push(`<pre class="essay-code"><code>${esc(code)}</code></pre>`);
+      blocks.push(label
+        ? `<figure class="essay-code-wrap"><figcaption>${esc(label)}</figcaption><pre class="essay-code"><code>${esc(code)}</code></pre></figure>`
+        : `<pre class="essay-code"><code>${esc(code)}</code></pre>`);
       continue;
     }
     for (const para of part.trim().split(/\n\n+/)) {
@@ -69,6 +73,14 @@ const essayBody = (body) => {
       if (fig) {
         const [alt, caption = ""] = fig[1].split("|").map((s) => s.trim());
         blocks.push(essayFigure(fig[2], alt, caption));
+      } else if (/^>\s/.test(para)) {
+        const lines = para.split("\n").map((l) => l.replace(/^>\s?/, ""));
+        const last = lines.at(-1) || "";
+        if (lines.length > 1 && /^—\s/.test(last)) {
+          blocks.push(`<blockquote class="essay-quote"><p>${inline(lines.slice(0, -1).join(" "))}</p><cite>${inline(last.replace(/^—\s+/, ""))}</cite></blockquote>`);
+        } else {
+          blocks.push(`<blockquote class="essay-quote"><p>${inline(lines.join(" "))}</p></blockquote>`);
+        }
       } else if (/^##\s/.test(para)) {
         blocks.push(`<h2>${inline(para.replace(/^##\s+/, ""))}</h2>`);
       } else {

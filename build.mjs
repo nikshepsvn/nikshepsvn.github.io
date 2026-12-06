@@ -48,7 +48,7 @@ const inline = (text) => esc(text)
 
 const essayFigure = (file, alt, caption, eager = false) => {
   const stem = file.replace(/^\/?figures\//, "").replace(/-(720|1440)\.webp$/, "");
-  const load = eager ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"';
+  const load = eager ? 'fetchpriority="high"' : 'decoding="async"';
   return `<figure class="essay-fig"><a href="/figures/${stem}-1440.webp" target="_blank" rel="noreferrer" aria-label="Open figure at full size"><img src="/figures/${stem}-1440.webp" srcset="/figures/${stem}-720.webp 720w, /figures/${stem}-1440.webp 1440w" sizes="(max-width: 720px) calc(100vw - 32px), 760px" alt="${esc(alt)}" ${load} /></a>${caption ? `<figcaption>${inline(caption)}</figcaption>` : ""}</figure>`;
 };
 
@@ -81,8 +81,13 @@ const essayBody = (body) => {
         } else {
           blocks.push(`<blockquote class="essay-quote"><p>${inline(lines.join(" "))}</p></blockquote>`);
         }
+      } else if (/^###\s/.test(para)) {
+        blocks.push(`<h3>${inline(para.replace(/^###\s+/, ""))}</h3>`);
       } else if (/^##\s/.test(para)) {
         blocks.push(`<h2>${inline(para.replace(/^##\s+/, ""))}</h2>`);
+      } else if (para.split("\n").every((l) => /^-\s/.test(l))) {
+        const items = para.split("\n").map((l) => `<li>${inline(l.replace(/^-\s+/, ""))}</li>`).join("");
+        blocks.push(`<ul class="essay-list">${items}</ul>`);
       } else {
         blocks.push(`<p class="txt">${inline(para)}</p>`);
       }
@@ -162,6 +167,15 @@ await fs.rm("writing", { recursive: true, force: true });
 for (const [i, e] of hosted.entries()) {
   await fs.mkdir(`writing/${slug(e.title)}`, { recursive: true });
   await fs.writeFile(`writing/${slug(e.title)}/index.html`, essayPage(e, hosted[(i + 1) % hosted.length]));
+}
+
+const REDIRECTS = {
+  "selective-amnesia": "/writing/backwards-physics/",
+};
+for (const [from, to] of Object.entries(REDIRECTS)) {
+  if (hosted.some((e) => slug(e.title) === from)) continue;
+  await fs.mkdir(`writing/${from}`, { recursive: true });
+  await fs.writeFile(`writing/${from}/index.html`, `<!doctype html><html lang="en"><head><meta charset="UTF-8" /><meta http-equiv="refresh" content="0; url=${to}" /><link rel="canonical" href="${ORIGIN}${to}" /><title>Moved — ${esc(SITE.meta.name)}</title></head><body><p>Moved to <a href="${to}">${to}</a>.</p></body></html>\n`);
 }
 
 const urls = [SITE.meta.url, ...hosted.map((e) => ORIGIN + essayPath(e))];

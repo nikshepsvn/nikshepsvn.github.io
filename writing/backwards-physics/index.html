@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Backwards Physics — Nikshep Saravanan</title>
+    <meta name="description" content="What 28.8 billion tokens of my own Claude Code and Codex logs revealed about caches, subagents, compaction, and hitting Esc." />
+    <meta name="author" content="Nikshep Saravanan" />
+    <meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#111412" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="canonical" href="https://nikshepsvn.com/writing/backwards-physics/" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Backwards Physics","description":"What 28.8 billion tokens of my own Claude Code and Codex logs revealed about caches, subagents, compaction, and hitting Esc.","datePublished":"2026-12","url":"https://nikshepsvn.com/writing/backwards-physics/","image":"https://nikshepsvn.com/figures/backwards-physics-og.png","author":{"@type":"Person","name":"Nikshep Saravanan","url":"https://nikshepsvn.com/"}}</script>
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://nikshepsvn.com/writing/backwards-physics/" />
+    <meta property="og:title" content="Backwards Physics" />
+    <meta property="og:description" content="What 28.8 billion tokens of my own Claude Code and Codex logs revealed about caches, subagents, compaction, and hitting Esc." />
+    <meta property="og:image" content="https://nikshepsvn.com/figures/backwards-physics-og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@nikshepsvn" />
+    <meta name="twitter:title" content="Backwards Physics" />
+    <meta name="twitter:description" content="What 28.8 billion tokens of my own Claude Code and Codex logs revealed about caches, subagents, compaction, and hitting Esc." />
+    <meta name="twitter:image" content="https://nikshepsvn.com/figures/backwards-physics-og.png" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/newsreader-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body class="essay-page">
+    <header class="reader-bar"><a href="/#writing">← Nikshep Saravanan</a><span>Backwards Physics · Dec 2026</span><i class="progress" id="progress" aria-hidden="true"></i></header>
+    <main id="main">
+    <article class="essay">
+      <p class="kicker">Essay · Dec 2026 · 13 min read</p>
+      <h1>Backwards Physics</h1>
+      <p class="sub">What 28.8 billion tokens of my own Claude Code and Codex logs revealed about caches, subagents, compaction, and hitting Esc.</p>
+      <figure class="essay-fig"><a href="/figures/backwards-physics-hero-1440.webp" target="_blank" rel="noreferrer" aria-label="Open figure at full size"><img src="/figures/backwards-physics-hero-1440.webp" srcset="/figures/backwards-physics-hero-720.webp 720w, /figures/backwards-physics-hero-1440.webp 1440w" sizes="(max-width: 720px) calc(100vw - 32px), 760px" alt="Minimalist archival printmaking illustration of a mechanical tape reel and dial apparatus sliced by a vertical terracotta fault line, with forest-green topographic contours shearing abruptly downward into a cliff on warm paper" fetchpriority="high" /></a><figcaption>An append-only tape bolted onto a stateful shell. Break the tape or desync it from disk, and the physics invert.</figcaption></figure>
+      <p class="txt">You're twenty minutes into a hard refactor with a coding agent. You do everything a disciplined engineer is supposed to do.</p>
+      <p class="txt">You delegate a noisy test run to a subagent so your main thread stays clean. You defer MCP tools behind <code>ToolSearch</code> so you don't bloat the prompt upfront. When the agent starts heading the wrong way mid-command, you tap <code>Esc</code> and steer it back. When the context bar turns yellow, you let auto-compaction tidy up the window. When tests fail, you paste the full runner output so the model has complete information.</p>
+      <p class="txt">Every single one of those instincts makes sense if you think you're collaborating with a teammate.</p>
+      <p class="txt">Every single one of them is backwards.</p>
+      <p class="txt">Last week I wrote an offline script to parse <strong>12.99 GB of my own local session logs</strong> — 153 Claude Code main sessions, 2,203 subagents, 153 Codex CLI sessions, and 73 Antigravity runs. Across <strong>121,350 API turns</strong>, <strong>176,000+ tool calls</strong>, and <strong>28.8 billion tokens</strong>, the same pattern kept showing up in the telemetry: the habits that <em>feel</em> responsible are quietly creating the slowest, most expensive, and most broken turns.</p>
+      <h2>The 261 : 1 Machine</h2>
+      <p class="txt">Before any of the specific failures make sense, one number reframes the entire system.</p>
+      <p class="txt">Across my 2,356 Claude Code transcripts, the model read <strong>26.97 billion tokens from prompt cache</strong> and generated <strong>103.2 million output tokens</strong>. Raw uncached input tokens were just <strong>0.26 million</strong>.</p>
+      <p class="txt">That is a <strong>261 : 1 ratio</strong> of re-reading the past to writing new tokens.</p>
+      <p class="txt">A coding agent is not a code generator. It is an <strong>append-only prefix tape</strong> bolted onto a stateful shell. Every turn replays the entire tape from byte zero through the model's KV cache, appends a few hundred new bytes at the tail, and touches your filesystem.</p>
+      <p class="txt">Treat it like a teammate on Slack and you will keep blaming &quot;context rot&quot; or &quot;the model got dumber today.&quot; Treat it like an append-only tape wired to a shell, and five bizarre behaviors become obvious.</p>
+      <h2>1. The Five-Minute Subagent Cliff</h2>
+      <p class="txt">Here is a routine afternoon. You spawn a subagent to refactor a service and run the full integration suite. The suite takes six minutes. You grab a coffee, unbothered — Claude subscriptions keep your prompt cache warm for an hour.</p>
+      <p class="txt">Except they don't. Not for subagents.</p>
+      <p class="txt">In my logs, <strong>97.9%</strong> of main-session cache writes used the <strong>1-hour TTL</strong>. Your main thread can sit idle for 45 minutes and still hit <strong>98.0%</strong> cache reuse on the next turn.</p>
+      <p class="txt">Subagents run in a separate bucket. Across 2,203 subagent sessions (an average of <strong>14.4 subagents per main session</strong>), <strong>99.9%</strong> of cache writes silently fell onto the <strong>5-minute TTL</strong>.</p>
+      <p class="txt">Look at what happens to subagent cache hit rates the exact second a build, test suite, or approval wait crosses five minutes:</p>
+      <ul class="essay-list"><li><strong>2–5 minute gap:</strong> <strong>98.4%</strong> cache hit rate (4,210 avg tokens written)</li><li><strong>5–15 minute gap:</strong> <strong>13.3%</strong> cache hit rate (<strong>89.9%</strong> cold misses — <strong>251,952 avg tokens rewritten from scratch</strong>)</li><li><strong>15–60 minute gap:</strong> <strong>5.5%</strong> cache hit rate (<strong>311,270 avg tokens rewritten</strong>)</li></ul>
+      <p class="txt">A cache write costs <strong>1.25×</strong> base input price; a cache read costs <strong>0.1×</strong>. Missing the 5-minute window turns a turn into a <strong>12.5×</strong> penalty on the entire accumulated context.</p>
+      <p class="txt">Because I spawned 14 subagents per session — and because <strong>23.6%</strong> of them (520 of 2,203) never edited or wrote a single file, while <strong>412</strong> were manually killed mid-flight via <code>TaskStop</code> — subagents quietly consumed <strong>74.6% of all cache-creation tokens</strong> (493M of 662M) and <strong>70.3% of all output tokens</strong>.</p>
+      <figure class="essay-fig"><a href="/figures/bp-cache-cliff-1440.webp" target="_blank" rel="noreferrer" aria-label="Open figure at full size"><img src="/figures/bp-cache-cliff-1440.webp" srcset="/figures/bp-cache-cliff-720.webp 720w, /figures/bp-cache-cliff-1440.webp 1440w" sizes="(max-width: 720px) calc(100vw - 32px), 760px" alt="Dual-curve chart of cache hit rate against turn idle gap showing main sessions staying near 99% until 60 minutes while subagents plunge from 98.4% to 13.3% at 5 minutes, paired with mid-turn ToolSearch cache eviction bars" decoding="async" /></a><figcaption>Figure 1: Main sessions live for an hour; subagents die at 5:01 and burn 74.6% of all cache writes. Right: active mid-turn ToolSearch evictions (compactions excluded).</figcaption></figure>
+      <p class="txt">The fix is one line in <code>~/.claude/settings.json</code>, and almost nobody knows the setting exists:</p>
+      <figure class="essay-code-wrap"><figcaption>~/.claude/settings.json</figcaption><pre class="essay-code"><code>{
+  &quot;subagentPromptCacheTtl&quot;: &quot;1h&quot;
+}</code></pre></figure>
+      <h2>2. The Token-Saver That Evicts 773,835 Tokens</h2>
+      <p class="txt">The second trap lives in the exact opposite instinct: trying to save tokens upfront.</p>
+      <p class="txt">Connect four or five MCP servers — GitHub, Stripe, Browser, Slack — and their JSON schemas can eat 40,000+ tokens before you type a word. Research on tool retrieval (like RAG-MCP) shows tool selection accuracy collapses from <strong>&gt;90%</strong> under 30 tools to <strong>~13–15%</strong> once tool pools scale into the hundreds.</p>
+      <p class="txt">So modern harnesses defer MCP schemas behind <code>ToolSearch</code>. You don't pay for a browser or database tool until the turn the agent actually asks for it.</p>
+      <p class="txt">Now watch what happens twenty minutes into a deep session when the agent finally calls <code>ToolSearch</code> to unlock one deferred tool.</p>
+      <p class="txt">Prompt caching is exact byte-matching from token zero. Static system instructions and core tool definitions sit in the first ~32,000 tokens. When <code>ToolSearch</code> mutates the tool registry right after that static prefix, <strong>every single token of conversation history behind it loses its cache match</strong>.</p>
+      <p class="txt">I filtered my main sessions to active turns (<strong>&lt; 3 minutes</strong> since the previous API call) and stripped out every compaction boundary. Pure <code>ToolSearch</code> calls still triggered <strong>18 full cache evictions</strong> — rewriting an average of <strong>189,608 tokens cold</strong> on the very next turn.</p>
+      <p class="txt">Three actual turns from the logs, seconds apart:</p>
+      <ul class="essay-list"><li><strong>1.7 seconds</strong> after the prior turn: 32K cached, <strong>113,797 tokens rewritten cold</strong></li><li><strong>14.6 seconds</strong> after the prior turn: 32K cached, <strong>369,379 tokens rewritten cold</strong></li><li><strong>Peak (1M-context session):</strong> 32K cached, <strong>773,835 tokens rewritten cold</strong> in a single turn</li></ul>
+      <p class="txt">A mechanism built to save ~5,000 tokens of schema overhead forced a 773,000-token cold rebuild mid-sentence.</p>
+      <p class="txt">It is the same physics Manus documented in <em>&quot;Mask, Don't Remove&quot;</em>: never mutate the prefix mid-session — keep the tool block immutable and constrain callability at decoding time. And it rhymes with ETH Zurich's 2026 study on <code>AGENTS.md</code> and <code>CLAUDE.md</code> files: comprehensive, auto-generated repo context files raised inference costs by <strong>over 20%</strong> while <em>lowering</em> task success by <strong>3%</strong>. Anything that bloats or mutates the front of the tape taxes every turn behind it.</p>
+      <h2>3. Selective Amnesia: Hitting Esc Forks Reality</h2>
+      <p class="txt">Suppose an agent is eleven seconds into <code>npm run db:migrate &amp;&amp; npm test</code>. You spot a flaw in the migration, tap <code>Esc</code>, and type a one-line redirect. Two turns later, the agent edits a file that's already half-changed, trips over a lockfile it forgot it created, contradicts its last step, and spirals until you nuke the thread.</p>
+      <p class="txt">Most people call this context rot and blame the model. It isn't context rot. It's what happens when you hit <code>Esc</code>.</p>
+      <p class="txt">When you tap a coworker on the shoulder, they remember what their hands just did. A chatbot only has one state — its transcript. A coding agent has two: <strong>memory</strong> (the context window) and <strong>disk</strong> (your working tree, database, lockfiles, and background processes).</p>
+      <p class="txt">When you interrupt a mutating tool mid-flight, disk keeps the half-applied side effects while the transcript collapses to a single blank line: <code>[Request interrupted by user]</code>. No diff of what landed. No tail of partial stdout. No distinction between <em>&quot;you stopped me mid-paragraph&quot;</em> and <em>&quot;you killed a shell script at 60%.&quot;</em></p>
+      <p class="txt">So the model guesses. And if you try to fix it with <code>/rewind</code>, you often make it worse. Native file-edit tools are easy for a harness to snapshot. Arbitrary Bash commands are not — Claude Code's own docs quietly note that files modified through Bash (<code>mv</code>, <code>rm</code>, migrations, build scripts) are untracked by its file checkpointer. Rewinding after Bash rolls back the agent's memory while your disk keeps the damage.</p>
+      <p class="txt">You didn't undo the mistake. You gave the agent amnesia about it.</p>
+      <figure class="essay-fig"><a href="/figures/bp-selective-amnesia-1440.webp" target="_blank" rel="noreferrer" aria-label="Open figure at full size"><img src="/figures/bp-selective-amnesia-1440.webp" srcset="/figures/bp-selective-amnesia-720.webp 720w, /figures/bp-selective-amnesia-1440.webp 1440w" sizes="(max-width: 720px) calc(100vw - 32px), 760px" alt="Split-state diagram of an Esc interrupt at 11.4 seconds comparing dirty disk state against a blank interrupted transcript, above real interrupt and cascade rates from 153 Claude Code sessions and 153 Codex sessions" decoding="async" /></a><figcaption>Figure 2: Esc hits Bash first — the exact surface /rewind misses — and triggers repeat-interrupt cascades across both harnesses.</figcaption></figure>
+      <p class="txt">My local logs quantify how violent this actually is across two different harnesses (excluding compaction summaries and meta messages):</p>
+      <ul class="essay-list"><li><strong>Claude Code (153 main sessions):</strong> <strong>251 real interrupts</strong> across <strong>39.2%</strong> of sessions. When an interrupt hit mid-tool, <strong>63.8%</strong> (37 of 58) hit <code>Bash</code> — and <strong>51.4%</strong> of those interrupted shell commands were mutating. (<code>Bash</code> makes up <strong>80%</strong> of all execution/mutation calls: 24,468 vs. 6,146 <code>Edit</code>/<code>Write</code> calls.) <strong>29.5%</strong> of interrupts triggered another <code>Esc</code> within three turns.</li><li><strong>Codex CLI (153 sessions, 726 tasks):</strong> <strong>25.1%</strong> of all tasks (182 of 726) were aborted by user interrupt. <strong>59.9%</strong> cascaded into another abort within three tasks. And <strong>53.3%</strong> (97 of 182) ended the entire session within two tasks.</li></ul>
+      <p class="txt">In Codex, hitting interrupt was literally a coin flip to kill the session.</p>
+      <p class="txt">Issue trackers show the same fault lines across thousands of users: in <code>anthropics/claude-code</code> (<code>#3003</code>, <code>#5705</code>, <code>#21041</code>), mid-tool interrupts can orphan a <code>tool_use</code> block without its <code>tool_result</code> and brick the thread with an <code>API Error 400</code>; in <code>#97705</code>, pushing a steering message via &quot;Send now&quot; kills unrelated parallel subagents as collateral damage; in <code>openai/codex</code>, interrupting PTY commands regularly leaves zombie Playwright browsers or dev servers spinning behind a dead shell wrapper. And Microsoft Research's <em>&quot;LLMs Get Lost in Multi-Turn Conversation&quot;</em> measured a <strong>~39% average performance drop</strong> when humans trickle corrections across turns instead of starting clean with a full spec.</p>
+      <p class="txt">Harnesses don't need smarter models to fix this. They need to auto-background any shell call past five seconds into a named task handle, and inject a ten-line reality delta whenever a human interrupts a running tool:</p>
+      <figure class="essay-code-wrap"><figcaption>harness-interrupt-delta.json</figcaption><pre class="essay-code"><code>{
+  &quot;interrupted_during&quot;: &quot;tool_call&quot;,
+  &quot;tool&quot;: &quot;Bash&quot;,
+  &quot;command&quot;: &quot;npm run db:migrate &amp;&amp; npm test&quot;,
+  &quot;elapsed_ms&quot;: 11400,
+  &quot;partial_stdout_tail&quot;: &quot;004_users OK\n005_sessions...&quot;,
+  &quot;git_dirty_delta&quot;: [&quot;M db/client.ts&quot;, &quot;?? index.lock&quot;],
+  &quot;surviving_tasks&quot;: [{ &quot;id&quot;: &quot;task-19&quot;, &quot;port&quot;: 5173 }]
+}</code></pre></figure>
+      <p class="txt">Hand the model those seven fields on the next turn and it immediately cleans up the half-applied migration instead of building on top of it.</p>
+      <h2>4. Four Hours of Compaction That Fixed Zero Errors</h2>
+      <p class="txt">When a long session approaches its context limit, auto-compaction fires. You watch the spinner for almost a minute and feel a little relief: the harness is sweeping out stale logs so the agent can think clearly again.</p>
+      <p class="txt">Across my 153 main Claude Code sessions, auto-compaction fired <strong>292 times</strong>.</p>
+      <ul class="essay-list"><li><strong>Average wait:</strong> 48.7 seconds (<strong>4.0 hours</strong> total staring at a frozen terminal)</li><li><strong>Average context wiped:</strong> <strong>84.5%</strong> (308,471 tokens compressed down to 47,931)</li><li><strong>Tool error rate BEFORE compaction:</strong> <strong>2.40%</strong></li><li><strong>Tool error rate AFTER compaction:</strong> <strong>2.39%</strong></li></ul>
+      <p class="txt">Zero improvement. Not even a tenth of a percentage point. That matches recent controlled harness studies showing compaction is a token-economics lever, not a correctness fix.</p>
+      <p class="txt">Worse, look at what happened to file reads right after compaction. To avoid counting normal paginated reads of long files, I only counted <strong>exact same-span re-reads</strong> — identical file path, identical line offset, identical limit, already read earlier in the exact same session:</p>
+      <ul class="essay-list"><li><strong>Before any compaction:</strong> <strong>3.5%</strong> exact same-span re-reads</li><li><strong>Turns 1–5 after compaction:</strong> <strong>6.7%</strong> exact same-span re-reads</li><li><strong>Turns 6–15 after compaction:</strong> <strong>8.2%</strong> exact same-span re-reads (<strong>2.3×</strong> baseline)</li></ul>
+      <p class="txt">Across all three harnesses I audited — Claude Code, Codex, and Antigravity — <strong>15.2% to 20.9%</strong> of all file reads were same-file re-reads, peaking at 13–14 exact-span re-reads of the identical lines inside a single session.</p>
+      <p class="txt">Compaction doesn't cure amnesia; it induces it. Positive goals (<em>&quot;finish the checkout migration&quot;</em>) survive summarization cleanly. Negative constraints (<em>&quot;do not touch the legacy webhook handler&quot;</em>) are the first sentences compression drops — which is why <code>claude-code #36573</code> tracks agents waking up from compaction and immediately making edits the user explicitly forbade twenty turns earlier.</p>
+      <h2>5. The Green-Checkmark Mirage</h2>
+      <p class="txt">The weirdest curve in the entire 12.99 GB corpus is the one that looks healthiest at first glance.</p>
+      <p class="txt">Bucket all 39,144 main-session turns by active context window size and plot raw tool error rates:</p>
+      <ul class="essay-list"><li><strong>30–80K tokens:</strong> <strong>7.63%</strong> tool errors</li><li><strong>80–150K tokens:</strong> <strong>4.16%</strong> tool errors</li><li><strong>150–250K tokens:</strong> <strong>3.24%</strong> tool errors</li><li><strong>250K+ tokens:</strong> <strong>2.53%</strong> tool errors</li></ul>
+      <p class="txt">If you only watched automated tool telemetry, you would conclude the agent gets <em>more reliable</em> as the session gets deeper.</p>
+      <p class="txt">Now plot human interrupts on the exact same axis. Between <code>80–150K</code> and <code>150–250K</code>, while tool errors <em>drop</em> from 4.16% to 3.24%, <strong>human interrupts more than double</strong> — from <strong>0.54</strong> to <strong>1.22 per 100 turns</strong>.</p>
+      <figure class="essay-fig"><a href="/figures/bp-compaction-mirage-1440.webp" target="_blank" rel="noreferrer" aria-label="Open figure at full size"><img src="/figures/bp-compaction-mirage-1440.webp" srcset="/figures/bp-compaction-mirage-720.webp 720w, /figures/bp-compaction-mirage-1440.webp 1440w" sizes="(max-width: 720px) calc(100vw - 32px), 760px" alt="Two side-by-side charts: left shows 292 compactions leaving tool error rates flat at 2.40% vs 2.39% while exact same-span re-reads jump 2.3x from 3.5% to 8.2%, plus a +55% error jump after large outputs; right plots falling tool errors against surging human interrupts in the 150-250K context band" decoding="async" /></a><figcaption>Figure 3: Compaction swaps 4 hours of wait time for 2.3x re-reads, and falling tool errors mask surging human interventions.</figcaption></figure>
+      <p class="txt">Why do green tool calls peak right when the human reaches for <code>Esc</code>?</p>
+      <p class="txt">Two silent mechanisms compound each other.</p>
+      <p class="txt">First, <strong>self-conditioning</strong>. Deep in a session, the model has read your schemas and learned your CLI flags, so its commands rarely fail syntactically. Everything exits <code>0</code>. But its context window is now dominated by its <em>own</em> earlier reasoning and edits, which it treats as ground truth. It gets smoother at executing the wrong plan.</p>
+      <p class="txt">Second, <strong>silent output truncation</strong>. Harnesses clip large <code>stdout</code> and tool results (typically 10K–30K characters, or dumping to a persisted file with a short preview) so one verbose test run doesn't blow the window. When a 400-test suite fails at line 210, head-and-tail truncation eats the middle where the actual stack trace lives. The model receives a syntactically complete snippet and patches blind. In my main sessions, right after a <code>&gt;=10K</code>-char or truncated tool output (<strong>1,406 events</strong>), next-turn tool error rates jumped <strong>+55%</strong> — from <strong>3.10%</strong> baseline to <strong>4.79%</strong>.</p>
+      <p class="txt">Pair that with developer studies showing humans rubber-stamp <strong>~93%</strong> of permission prompts under approval fatigue, and you get the modern failure mode: a session full of green checkmarks, politely approved by a tired human, quietly drifting off a cliff.</p>
+      <h2>What I Changed — and How to Audit Your Own Logs</h2>
+      <p class="txt">Reading my own 28.8 billion tokens changed five concrete habits overnight:</p>
+      <ul class="essay-list"><li><strong>Pin subagents to 1-hour cache TTL.</strong> Add <code>&quot;subagentPromptCacheTtl&quot;: &quot;1h&quot;</code> to <code>~/.claude/settings.json</code> so a six-minute test run stops triggering a 250K-token cold rewrite.</li><li><strong>Stop riding auto-compaction.</strong> Treat sessions as transactional per task. A fresh session with a tight 15-line handoff beats four hours of compaction spinners and forgotten negative constraints.</li><li><strong>Never resume blind after a mid-Bash <code>Esc</code>.</strong> Queue or steer when you can. When you do hard-stop a running shell tool, force a <code>git status &amp;&amp; git diff --stat</code> check before the next edit.</li><li><strong>Keep large outputs out of inline stdout.</strong> Add one rule to <code>CLAUDE.md</code>: redirect verbose builds and test suites to a temp file (<code>&gt; /tmp/test.log 2&gt;&amp;1</code>) and grep the failure lines instead of letting the harness clip the middle.</li><li><strong>Keep the prefix boring and immutable.</strong> Trim bloated repo instruction files, keep active MCP tool sets lean, and avoid spawning read-only subagents for work that takes two <code>grep</code> calls inline.</li></ul>
+      <p class="txt">Every number in this essay comes from a zero-dependency, 100% offline Python script I wrote to scan <code>~/.claude/projects</code> and <code>~/.codex/sessions</code>. It reads zero prompt text, sends zero network requests, and hashes file paths in memory. Run it on your own machine to see what your harness is actually doing:</p>
+      <figure class="essay-code-wrap"><figcaption>run-offline-audit.sh</figcaption><pre class="essay-code"><code>curl -sL https://nikshepsvn.com/xray.py | python3
+# Compact copy-paste scorecard:
+curl -sL https://nikshepsvn.com/xray.py | python3 - --share</code></pre></figure>
+      <p class="txt">Here is the exact output it prints on my machine:</p>
+      <figure class="essay-code-wrap"><figcaption>agent-xray-output.txt</figcaption><pre class="essay-code"><code>Scanned 12.99 GB: 153 main, 2,203 subagents, 153 Codex
+  Cache read / out   : 261 : 1 (26.97B vs 103.2M out)
+  Cache writes total : 662.0M (subagents ate 74.6%)
+  Main vs sub TTL    : 97.9% on 1h vs 99.9% on 5m
+  Subagent @ 5-15m   : 13.3% hit (down from 98.4%)
+  ToolSearch busts   : 18x (189.6K avg, 773.8K peak)
+  Claude Esc hits    : 251 (63.8% Bash, 29.5% cascade)
+  Compactions        : 292 (4.0h wait, 2.40% -&gt; 2.39%)
+  Codex aborts       : 182/726 (59.9% casc, 53.3% end)</code></pre></figure>
+      <h3>A Short Note on Confounders</h3>
+      <p class="txt">Raw log mining lies if you don't scrub for harness artifacts. Three traps I caught while verifying these numbers: (1) Claude Code's <code>isCompactSummary</code> blocks sometimes quote earlier interrupted turns verbatim, which initially inflated post-compaction interrupt counts by 86 false positives until I excluded <code>isCompactSummary</code> and <code>isMeta</code> messages; (2) naive same-file re-read counts conflate paginated chunks of large files with true amnesia, so compaction comparisons above strictly require identical <code>(file, offset, limit)</code> tuples; and (3) every <code>ToolSearch</code> eviction count excludes turns within two steps of a compaction boundary and requires an idle gap under three minutes.</p>
+      <p class="txt">In <a href="/writing/control-surface/">Control Surface</a>, I argued that the bottleneck in AI isn't model intelligence anymore — it's the interface between one human and many running agents.</p>
+      <p class="txt">Look at 28.8 billion tokens of real execution logs and you see the missing half of that thesis. You can't build a real control surface while the underlying physics stay invisible. The harness is not neutral plumbing. Right now, it is the system.</p>
+      <a class="next" href="/writing/control-surface/"><span>Next essay</span><b>Control Surface</b></a>
+      <p class="essay-foot">By <a href="/">Nikshep Saravanan</a>, based in Toronto. More writing on <a href="/#writing">nikshepsvn.com</a> and <a href="https://x.com/nikshepsvn">X</a>.</p>
+    </article>
+    </main>
+    <script>
+      const bar = document.getElementById("progress");
+      const update = () => { const max = document.documentElement.scrollHeight - innerHeight; bar.style.setProperty("--p", max > 0 ? scrollY / max : 1); };
+      addEventListener("scroll", update, { passive: true }); update();
+    </script>
+  </body>
+</html>

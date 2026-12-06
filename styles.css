@@ -472,14 +472,20 @@ a.tile:active { transform: translateY(0); }
 .essay p.txt em { font-style: italic; }
 .essay p.txt a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: .18em; text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent); transition: text-decoration-color .2s; }
 .essay p.txt a:hover { text-decoration-color: var(--accent); }
-.essay p.txt code, .essay h2 code, .essay figcaption code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .78em; padding: .12em .38em; border-radius: 5px; background: var(--tone-1); border: 1px solid var(--rule); color: var(--ink); }
+.essay p.txt code, .essay h2 code, .essay h3 code, .essay figcaption code, .essay-list code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .78em; padding: .12em .38em; border-radius: 5px; background: var(--tone-1); border: 1px solid var(--rule); color: var(--ink); }
+.essay h3 { margin: 1.4em 0 .45em; font-family: var(--serif); font-size: clamp(20px, 3vw, 23px); line-height: 1.3; font-weight: 500; color: var(--ink); }
+.essay-list { margin: 0 0 1.35em; padding-left: 1.3em; font-family: var(--serif); font-size: 19.5px; line-height: 1.62; color: var(--ink); }
+.essay-list li { margin: 0 0 .55em; padding-left: .15em; }
+.essay-list li::marker { color: var(--accent); }
+.essay-list strong { font-weight: 560; color: var(--ink); }
+.essay-list a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: .18em; text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent); }
 .essay-fig { margin: 2em 0 2.2em; }
 .essay-fig a { display: block; border-radius: 14px; overflow: hidden; background: var(--tone-1); border: 1px solid var(--rule); transition: transform .3s var(--ease); }
 .essay-fig a:hover { transform: translateY(-1px); }
 .essay-fig img { display: block; width: 100%; height: auto; }
 .essay-fig figcaption { margin-top: 10px; font-family: var(--serif); font-style: italic; font-size: 15.5px; line-height: 1.45; color: var(--muted); }
-.essay-code { margin: 1.6em 0 1.8em; padding: 18px 20px; border-radius: 12px; background: var(--tone-1); border: 1px solid var(--rule); overflow-x: auto; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13.5px; line-height: 1.65; color: var(--ink); }
-.essay-code-wrap { margin: 1.8em 0 2em; border-radius: 12px; border: 1px solid var(--rule); background: var(--tone-1); overflow: hidden; }
+.essay-code { margin: 1.6em 0 1.8em; padding: 18px 20px; border-radius: 12px; background: var(--tone-1); border: 1px solid var(--rule); overflow-x: auto; max-width: 100%; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13.5px; line-height: 1.65; color: var(--ink); }
+.essay-code-wrap { margin: 1.8em 0 2em; max-width: 100%; border-radius: 12px; border: 1px solid var(--rule); background: var(--tone-1); overflow: hidden; }
 .essay-code-wrap figcaption { padding: 9px 18px; border-bottom: 1px solid var(--rule); background: var(--tone-2); font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11.5px; letter-spacing: .04em; color: var(--muted); }
 .essay-code-wrap .essay-code { margin: 0; border: 0; border-radius: 0; background: transparent; padding: 16px 18px; }
 .essay-quote { margin: 1.8em 0; padding: 4px 0 4px 20px; border-left: 2.5px solid var(--accent); }
@@ -493,7 +499,7 @@ a.tile:active { transform: translateY(0); }
 .next b { font-family: var(--serif); font-size: 26px; font-weight: 450; transition: color .2s; }
 .essay { animation: rise .5s var(--ease-out); }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
-@media (max-width: 640px) { .essay .sub { margin-bottom: 28px; } }
+@media (max-width: 640px) { .essay .sub { margin-bottom: 28px; } .essay-code, .essay-code-wrap .essay-code { font-size: 12px; padding: 14px; } }
 
 @media print {
   .skip-link, .reader-bar, .field, .sheet, .t-go, .row-x { display: none !important; }

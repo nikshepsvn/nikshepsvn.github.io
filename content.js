@@ -883,120 +883,223 @@ window.SITE = {
   essays: [
     {
       id: "E-06",
-      title: "Selective Amnesia",
-      subtitle: "Hitting Esc on a coding agent doesn't pause it. It splits its memory from your machine.",
+      title: "Backwards Physics",
+      subtitle: "What 28.8 billion tokens of my own Claude Code and Codex logs revealed about caches, subagents, compaction, and hitting Esc.",
       kind: "Essay",
       date: "Dec 2026",
-      desc: "Why interrupted sessions feel lobotomized two turns later, why /rewind misses Bash, and the three primitives current harnesses are still missing.",
-      ogImage: "/figures/selective-amnesia-og.png",
+      desc: "Every human instinct you bring to a coding agent is inverted. An empirical audit of 12.99 GB of local session logs, plus an offline script to audit yours.",
+      ogImage: "/figures/backwards-physics-og.png",
       hero: {
-        file: "selective-amnesia-hero",
-        alt: "Minimalist ceramic keycap with a terracotta edge resting on warm archival paper whose forest-green topographic contours shear out of register across the vertical split",
-        caption: "A single keystroke shears the transcript from the filesystem.",
+        file: "backwards-physics-hero",
+        alt: "Minimalist archival printmaking illustration of a mechanical tape reel and dial apparatus sliced by a vertical terracotta fault line, with forest-green topographic contours shearing abruptly downward into a cliff on warm paper",
+        caption: "An append-only tape bolted onto a stateful shell. Break the tape or desync it from disk, and the physics invert.",
       },
-      body: `Ever notice how an agent is crushing a task for twenty minutes, you hit \`Esc\` once to change something small, and two turns later it feels lobotomized?
+      body: `You're twenty minutes into a hard refactor with a coding agent. You do everything a disciplined engineer is supposed to do.
 
-It edits a file that's already half-changed. It trips over a lockfile it forgot it created. It re-runs something that already ran, contradicts its own last step, and spirals until you give up and type \`/clear\`.
+You delegate a noisy test run to a subagent so your main thread stays clean. You defer MCP tools behind \`ToolSearch\` so you don't bloat the prompt upfront. When the agent starts heading the wrong way mid-command, you tap \`Esc\` and steer it back. When the context bar turns yellow, you let auto-compaction tidy up the window. When tests fail, you paste the full runner output so the model has complete information.
 
-Most people call this context rot and blame the model.
+Every single one of those instincts makes sense if you think you're collaborating with a teammate.
 
-It isn't context rot. It's what happens when you hit \`Esc\`.
+Every single one of them is backwards.
 
-## What Happened in Those Twelve Seconds
+Last week I wrote an offline script to parse **12.99 GB of my own local session logs** — 153 Claude Code main sessions, 2,203 subagents, 153 Codex CLI sessions, and 73 Antigravity runs. Across **121,350 API turns**, **176,000+ tool calls**, and **28.8 billion tokens**, the same pattern kept showing up in the telemetry: the habits that *feel* responsible are quietly creating the slowest, most expensive, and most broken turns.
 
-When you interrupt a coworker mid-task, they still remember what their hands just did. When you interrupt a coding agent mid-tool, your machine and the model's context window silently split into two different realities.
+## The 261 : 1 Machine
 
-![Split-state diagram comparing partial disk mutations against the blank interrupted context window the model sees on the next turn | Figure 1: The split-state gap. Twelve seconds into a tool call, your filesystem keeps the side effects while the transcript collapses to a single cancelled marker.](/figures/interrupt-split)
+Before any of the specific failures make sense, one number reframes the entire system.
 
-Pause and ask the obvious question: how is the model supposed to know it needs to re-check your repo if it doesn't know anything was left half-written?
+Across my 2,356 Claude Code transcripts, the model read **26.97 billion tokens from prompt cache** and generated **103.2 million output tokens**. Raw uncached input tokens were just **0.26 million**.
 
-It doesn't know if the cut-off command ran 0% or 95%. It doesn't get a diff of what landed before \`Esc\`. Half the time, it doesn't even get a clean signal distinguishing *you stopped me mid-sentence* from *you killed a mutating shell command halfway through*.
+That is a **261 : 1 ratio** of re-reading the past to writing new tokens.
 
-So it doesn't check. It guesses. It assumes the last step either never ran or finished cleanly, and starts building straight on top of broken ground.
+A coding agent is not a code generator. It is an **append-only prefix tape** bolted onto a stateful shell. Every turn replays the entire tape from byte zero through the model's KV cache, appends a few hundred new bytes at the tail, and touches your filesystem.
 
-You didn't pause a coworker. You gave them selective amnesia about the last twelve seconds of reality — and asked them to keep coding.
+Treat it like a teammate on Slack and you will keep blaming "context rot" or "the model got dumber today." Treat it like an append-only tape wired to a shell, and five bizarre behaviors become obvious.
 
-## The \`/rewind\` Trap Is Worse
+## 1. The Five-Minute Subagent Cliff
 
-The obvious answer is checkpointing. Harnesses like Claude Code take automatic pre-turn snapshots so you can hit \`Esc Esc\` or \`/rewind\` to roll back conversation, code, or both.
+Here is a routine afternoon. You spawn a subagent to refactor a service and run the full integration suite. The suite takes six minutes. You grab a coffee, unbothered — Claude subscriptions keep your prompt cache warm for an hour.
 
-Except look closely at what \`/rewind\` actually tracks.
+Except they don't. Not for subagents.
 
-Native file-edit tools are easy to snapshot. Arbitrary Bash commands are not. Claude Code's own docs quietly note that files modified exclusively through Bash — \`mv\`, \`rm\`, build scripts, package installs, database migrations — are untracked by its file checkpointer. And no local checkpointer can rewind external side effects like a database write, a remote GPU pod, or an API upload.
+In my logs, **97.9%** of main-session cache writes used the **1-hour TTL**. Your main thread can sit idle for 45 minutes and still hit **98.0%** cache reuse on the next turn.
 
-![Editorial printmaking illustration of two parallel topographic streams sliced by a vertical terracotta cut: the upper forest-green stream stops into blank paper while the lower charcoal contour stream continues onward into unfinished mechanical geometry | The upper stream (memory) snaps blank at the cut; the lower stream (disk state) keeps running into unfinished geometry.](/figures/selective-amnesia-split-art)
+Subagents run in a separate bucket. Across 2,203 subagent sessions (an average of **14.4 subagents per main session**), **99.9%** of cache writes silently fell onto the **5-minute TTL**.
 
-Think about what happens when you hit \`/rewind\` after a Bash command ran. The harness rolls back the model's conversation history. Your disk keeps the side effects.
+Look at what happens to subagent cache hit rates the exact second a build, test suite, or approval wait crosses five minutes:
 
-You didn't undo the mistake. You just erased the agent's memory that it ever happened.
+- **2–5 minute gap:** **98.4%** cache hit rate (4,210 avg tokens written)
+- **5–15 minute gap:** **13.3%** cache hit rate (**89.9%** cold misses — **251,952 avg tokens rewritten from scratch**)
+- **15–60 minute gap:** **5.5%** cache hit rate (**311,270 avg tokens rewritten**)
 
-A chatbot has one state: its transcript. A coding agent has two: *cognitive state* (its context window) and *environment state* (your filesystem, git tree, running processes, remote APIs). Rewinding one without the other is worse than not rewinding at all.
+A cache write costs **1.25×** base input price; a cache read costs **0.1×**. Missing the 5-minute window turns a turn into a **12.5×** penalty on the entire accumulated context.
 
-## The Silent Tax Nobody Notices
+Because I spawned 14 subagents per session — and because **23.6%** of them (520 of 2,203) never edited or wrote a single file, while **412** were manually killed mid-flight via \`TaskStop\` — subagents quietly consumed **74.6% of all cache-creation tokens** (493M of 662M) and **70.3% of all output tokens**.
 
-Once you see this, you start noticing two habits almost every heavy agent user develops by Pavlovian conditioning.
+![Dual-curve chart of cache hit rate against turn idle gap showing main sessions staying near 99% until 60 minutes while subagents plunge from 98.4% to 13.3% at 5 minutes, paired with mid-turn ToolSearch cache eviction bars | Figure 1: Main sessions live for an hour; subagents die at 5:01 and burn 74.6% of all cache writes. Right: active mid-turn ToolSearch evictions (compactions excluded).](/figures/bp-cache-cliff)
 
-Some people learn to just sit and wait while an agent drifts off-track for four minutes, afraid to touch it while it's cooking. Everyone else hits \`Esc\`, assumes the resume was clean, watches the session degrade three turns later, blames the model, and starts over with \`/clear\`.
+The fix is one line in \`~/.claude/settings.json\`, and almost nobody knows the setting exists:
 
-## What People Are Actually Hitting in the Wild
-
-This isn't theoretical. Browse the issue trackers for \`anthropics/claude-code\` and \`openai/codex\` and you see the exact failure modes repeating across thousands of real sessions.
-
-In \`claude-code\` (issues \`#3003\`, \`#5705\`, \`#21041\`), interrupting mid-tool can leave an assistant \`tool_use\` block saved in the transcript without its matching \`tool_result\` — permanently bricking the thread with an \`API Error 400\` on every subsequent message. In \`#97705\`, pushing a queued steering message through via "Send now" triggers a blanket interrupt that kills unrelated background subagents as collateral damage. In \`#12439\`, SDK builders explicitly ask for \`onInterruptStart\` lifecycle hooks and \`preservePartialResults: true\` so a stopped run stops throwing away partial output.
-
-On the \`openai/codex\` side, interrupting PTY shell commands regularly leaves orphaned child processes — headless Playwright browsers, dev servers, or MCP sidecars — spinning behind a dead shell wrapper (tracked across \`process_group.rs\`), while interrupting and steering in the desktop app can wedge a turn permanently in a "Thinking" state.
-
-> Every time I hit Esc mid-bash to redirect an agent, I'm gambling on whether it remembers half the migration ran — or whether I just quietly poisoned the next ten turns.
-> — The recurring complaint across Claude Code, Codex, and Cursor threads
-
-![2x2 visual breakdown of four documented interrupt edge cases: orphaned tool_use HTTP 400 brick, collateral subagent kill, zombie child process and lockfile, and the /rewind Bash blind spot | Figure 2: Four edge cases that silently poison sessions across Claude Code and Codex.](/figures/interrupt-edge-cases)
-
-To be fair, current harnesses have solved the easy half of this problem. Cursor cleanly splits steer (\`Enter\`), queue (\`Tab\`), and stop (\`Esc\`). Claude Code queues messages mid-run and adds \`/rewind\`. Codex separates \`turn/steer\`, \`turn/interrupt\`, and queue modes in its protocol. Amp and OpenCode ship FIFO message queues and git-backed \`/undo\`.
-
-Between short, clean file reads and edits, mid-turn steering works well. The moment a long-running or mutating shell tool is in flight, every single one of them drops you right back into the wait-or-amnesia trap.
-
-![Comparison table of Cursor, Claude Code, Codex CLI, Amp and OpenCode showing steer and queue solved while Bash rollback and structured interrupt post-mortems remain gaps, above three missing harness primitives | Figure 3: Where current coding-agent harnesses stop — and the three boring systems primitives that close the gap.](/figures/interrupt-harnesses)
-
-## Three Primitives That Fix It
-
-Right now, the only workaround is manual: queue or steer instead of hitting \`Esc\`, isolate every agent in its own git worktree, and whenever you hard-stop a running tool, tell the model to check \`git status\` first before continuing.
-
-The user shouldn't have to remember that. Three boring systems primitives eliminate the bug at the harness layer.
-
-First, **auto-background every command past a few seconds** into a named process-group task handle. A three-minute build should never freeze the human control surface:
-
-\`\`\`ts:primitive-01-auto-background.ts
-// Detach long tools after 5s so the agent stays steerable.
-const outcome = await Promise.race([
-  runInProcessGroup(cmd),
-  after(5_000, () => detachAsTask(cmd)),
-]);
-// Returns { status: "running", taskId }. The user can
-// redirect, keep working, or kill(taskId) cleanly.
-\`\`\`
-
-Second, **inject structured interrupt metadata automatically on the next turn.** If the user stopped plain text streaming, say so — zero verification overhead. If they killed a mutating tool or shell command, hand the model the exact cut-off boundary instead of a bare \`[interrupted]\`:
-
-\`\`\`json:primitive-02-interrupt-context.json
+\`\`\`json:~/.claude/settings.json
 {
-  "interrupted_during": "tool_call",
-  "tool": "bash",
-  "command": "npm run db:migrate && npm test",
-  "elapsed_ms": 11400,
-  "signal": "SIGTERM",
-  "partial_stdout_tail": "004_users.sql... OK\\n005_sessions...",
-  "git_dirty_delta": ["M src/db/client.ts", "?? .git/index.lock"],
-  "surviving_tasks": [{ "id": "task-19", "cmd": "vite :5173" }]
+  "subagentPromptCacheTtl": "1h"
 }
 \`\`\`
 
-That ten-line payload is the difference between a model flying blind and a model that immediately notices a half-applied migration and cleans it up before writing another line of code.
+## 2. The Token-Saver That Evicts 773,835 Tokens
 
-Third, **treat git worktrees and idempotent scripts as the real transaction layer**, instead of pretending native file-edit snapshots cover Bash or remote side effects.
+The second trap lives in the exact opposite instinct: trying to save tokens upfront.
+
+Connect four or five MCP servers — GitHub, Stripe, Browser, Slack — and their JSON schemas can eat 40,000+ tokens before you type a word. Research on tool retrieval (like RAG-MCP) shows tool selection accuracy collapses from **>90%** under 30 tools to **~13–15%** once tool pools scale into the hundreds.
+
+So modern harnesses defer MCP schemas behind \`ToolSearch\`. You don't pay for a browser or database tool until the turn the agent actually asks for it.
+
+Now watch what happens twenty minutes into a deep session when the agent finally calls \`ToolSearch\` to unlock one deferred tool.
+
+Prompt caching is exact byte-matching from token zero. Static system instructions and core tool definitions sit in the first ~32,000 tokens. When \`ToolSearch\` mutates the tool registry right after that static prefix, **every single token of conversation history behind it loses its cache match**.
+
+I filtered my main sessions to active turns (**< 3 minutes** since the previous API call) and stripped out every compaction boundary. Pure \`ToolSearch\` calls still triggered **18 full cache evictions** — rewriting an average of **189,608 tokens cold** on the very next turn.
+
+Three actual turns from the logs, seconds apart:
+
+- **1.7 seconds** after the prior turn: 32K cached, **113,797 tokens rewritten cold**
+- **14.6 seconds** after the prior turn: 32K cached, **369,379 tokens rewritten cold**
+- **Peak (1M-context session):** 32K cached, **773,835 tokens rewritten cold** in a single turn
+
+A mechanism built to save ~5,000 tokens of schema overhead forced a 773,000-token cold rebuild mid-sentence.
+
+It is the same physics Manus documented in *"Mask, Don't Remove"*: never mutate the prefix mid-session — keep the tool block immutable and constrain callability at decoding time. And it rhymes with ETH Zurich's 2026 study on \`AGENTS.md\` and \`CLAUDE.md\` files: comprehensive, auto-generated repo context files raised inference costs by **over 20%** while *lowering* task success by **3%**. Anything that bloats or mutates the front of the tape taxes every turn behind it.
+
+## 3. Selective Amnesia: Hitting Esc Forks Reality
+
+Suppose an agent is eleven seconds into \`npm run db:migrate && npm test\`. You spot a flaw in the migration, tap \`Esc\`, and type a one-line redirect. Two turns later, the agent edits a file that's already half-changed, trips over a lockfile it forgot it created, contradicts its last step, and spirals until you nuke the thread.
+
+Most people call this context rot and blame the model. It isn't context rot. It's what happens when you hit \`Esc\`.
+
+When you tap a coworker on the shoulder, they remember what their hands just did. A chatbot only has one state — its transcript. A coding agent has two: **memory** (the context window) and **disk** (your working tree, database, lockfiles, and background processes).
+
+When you interrupt a mutating tool mid-flight, disk keeps the half-applied side effects while the transcript collapses to a single blank line: \`[Request interrupted by user]\`. No diff of what landed. No tail of partial stdout. No distinction between *"you stopped me mid-paragraph"* and *"you killed a shell script at 60%."*
+
+So the model guesses. And if you try to fix it with \`/rewind\`, you often make it worse. Native file-edit tools are easy for a harness to snapshot. Arbitrary Bash commands are not — Claude Code's own docs quietly note that files modified through Bash (\`mv\`, \`rm\`, migrations, build scripts) are untracked by its file checkpointer. Rewinding after Bash rolls back the agent's memory while your disk keeps the damage.
+
+You didn't undo the mistake. You gave the agent amnesia about it.
+
+![Split-state diagram of an Esc interrupt at 11.4 seconds comparing dirty disk state against a blank interrupted transcript, above real interrupt and cascade rates from 153 Claude Code sessions and 153 Codex sessions | Figure 2: Esc hits Bash first — the exact surface /rewind misses — and triggers repeat-interrupt cascades across both harnesses.](/figures/bp-selective-amnesia)
+
+My local logs quantify how violent this actually is across two different harnesses (excluding compaction summaries and meta messages):
+
+- **Claude Code (153 main sessions):** **251 real interrupts** across **39.2%** of sessions. When an interrupt hit mid-tool, **63.8%** (37 of 58) hit \`Bash\` — and **51.4%** of those interrupted shell commands were mutating. (\`Bash\` makes up **80%** of all execution/mutation calls: 24,468 vs. 6,146 \`Edit\`/\`Write\` calls.) **29.5%** of interrupts triggered another \`Esc\` within three turns.
+- **Codex CLI (153 sessions, 726 tasks):** **25.1%** of all tasks (182 of 726) were aborted by user interrupt. **59.9%** cascaded into another abort within three tasks. And **53.3%** (97 of 182) ended the entire session within two tasks.
+
+In Codex, hitting interrupt was literally a coin flip to kill the session.
+
+Issue trackers show the same fault lines across thousands of users: in \`anthropics/claude-code\` (\`#3003\`, \`#5705\`, \`#21041\`), mid-tool interrupts can orphan a \`tool_use\` block without its \`tool_result\` and brick the thread with an \`API Error 400\`; in \`#97705\`, pushing a steering message via "Send now" kills unrelated parallel subagents as collateral damage; in \`openai/codex\`, interrupting PTY commands regularly leaves zombie Playwright browsers or dev servers spinning behind a dead shell wrapper. And Microsoft Research's *"LLMs Get Lost in Multi-Turn Conversation"* measured a **~39% average performance drop** when humans trickle corrections across turns instead of starting clean with a full spec.
+
+Harnesses don't need smarter models to fix this. They need to auto-background any shell call past five seconds into a named task handle, and inject a ten-line reality delta whenever a human interrupts a running tool:
+
+\`\`\`json:harness-interrupt-delta.json
+{
+  "interrupted_during": "tool_call",
+  "tool": "Bash",
+  "command": "npm run db:migrate && npm test",
+  "elapsed_ms": 11400,
+  "partial_stdout_tail": "004_users OK\\n005_sessions...",
+  "git_dirty_delta": ["M db/client.ts", "?? index.lock"],
+  "surviving_tasks": [{ "id": "task-19", "port": 5173 }]
+}
+\`\`\`
+
+Hand the model those seven fields on the next turn and it immediately cleans up the half-applied migration instead of building on top of it.
+
+## 4. Four Hours of Compaction That Fixed Zero Errors
+
+When a long session approaches its context limit, auto-compaction fires. You watch the spinner for almost a minute and feel a little relief: the harness is sweeping out stale logs so the agent can think clearly again.
+
+Across my 153 main Claude Code sessions, auto-compaction fired **292 times**.
+
+- **Average wait:** 48.7 seconds (**4.0 hours** total staring at a frozen terminal)
+- **Average context wiped:** **84.5%** (308,471 tokens compressed down to 47,931)
+- **Tool error rate BEFORE compaction:** **2.40%**
+- **Tool error rate AFTER compaction:** **2.39%**
+
+Zero improvement. Not even a tenth of a percentage point. That matches recent controlled harness studies showing compaction is a token-economics lever, not a correctness fix.
+
+Worse, look at what happened to file reads right after compaction. To avoid counting normal paginated reads of long files, I only counted **exact same-span re-reads** — identical file path, identical line offset, identical limit, already read earlier in the exact same session:
+
+- **Before any compaction:** **3.5%** exact same-span re-reads
+- **Turns 1–5 after compaction:** **6.7%** exact same-span re-reads
+- **Turns 6–15 after compaction:** **8.2%** exact same-span re-reads (**2.3×** baseline)
+
+Across all three harnesses I audited — Claude Code, Codex, and Antigravity — **15.2% to 20.9%** of all file reads were same-file re-reads, peaking at 13–14 exact-span re-reads of the identical lines inside a single session.
+
+Compaction doesn't cure amnesia; it induces it. Positive goals (*"finish the checkout migration"*) survive summarization cleanly. Negative constraints (*"do not touch the legacy webhook handler"*) are the first sentences compression drops — which is why \`claude-code #36573\` tracks agents waking up from compaction and immediately making edits the user explicitly forbade twenty turns earlier.
+
+## 5. The Green-Checkmark Mirage
+
+The weirdest curve in the entire 12.99 GB corpus is the one that looks healthiest at first glance.
+
+Bucket all 39,144 main-session turns by active context window size and plot raw tool error rates:
+
+- **30–80K tokens:** **7.63%** tool errors
+- **80–150K tokens:** **4.16%** tool errors
+- **150–250K tokens:** **3.24%** tool errors
+- **250K+ tokens:** **2.53%** tool errors
+
+If you only watched automated tool telemetry, you would conclude the agent gets *more reliable* as the session gets deeper.
+
+Now plot human interrupts on the exact same axis. Between \`80–150K\` and \`150–250K\`, while tool errors *drop* from 4.16% to 3.24%, **human interrupts more than double** — from **0.54** to **1.22 per 100 turns**.
+
+![Two side-by-side charts: left shows 292 compactions leaving tool error rates flat at 2.40% vs 2.39% while exact same-span re-reads jump 2.3x from 3.5% to 8.2%, plus a +55% error jump after large outputs; right plots falling tool errors against surging human interrupts in the 150-250K context band | Figure 3: Compaction swaps 4 hours of wait time for 2.3x re-reads, and falling tool errors mask surging human interventions.](/figures/bp-compaction-mirage)
+
+Why do green tool calls peak right when the human reaches for \`Esc\`?
+
+Two silent mechanisms compound each other.
+
+First, **self-conditioning**. Deep in a session, the model has read your schemas and learned your CLI flags, so its commands rarely fail syntactically. Everything exits \`0\`. But its context window is now dominated by its *own* earlier reasoning and edits, which it treats as ground truth. It gets smoother at executing the wrong plan.
+
+Second, **silent output truncation**. Harnesses clip large \`stdout\` and tool results (typically 10K–30K characters, or dumping to a persisted file with a short preview) so one verbose test run doesn't blow the window. When a 400-test suite fails at line 210, head-and-tail truncation eats the middle where the actual stack trace lives. The model receives a syntactically complete snippet and patches blind. In my main sessions, right after a \`>=10K\`-char or truncated tool output (**1,406 events**), next-turn tool error rates jumped **+55%** — from **3.10%** baseline to **4.79%**.
+
+Pair that with developer studies showing humans rubber-stamp **~93%** of permission prompts under approval fatigue, and you get the modern failure mode: a session full of green checkmarks, politely approved by a tired human, quietly drifting off a cliff.
+
+## What I Changed — and How to Audit Your Own Logs
+
+Reading my own 28.8 billion tokens changed five concrete habits overnight:
+
+- **Pin subagents to 1-hour cache TTL.** Add \`"subagentPromptCacheTtl": "1h"\` to \`~/.claude/settings.json\` so a six-minute test run stops triggering a 250K-token cold rewrite.
+- **Stop riding auto-compaction.** Treat sessions as transactional per task. A fresh session with a tight 15-line handoff beats four hours of compaction spinners and forgotten negative constraints.
+- **Never resume blind after a mid-Bash \`Esc\`.** Queue or steer when you can. When you do hard-stop a running shell tool, force a \`git status && git diff --stat\` check before the next edit.
+- **Keep large outputs out of inline stdout.** Add one rule to \`CLAUDE.md\`: redirect verbose builds and test suites to a temp file (\`> /tmp/test.log 2>&1\`) and grep the failure lines instead of letting the harness clip the middle.
+- **Keep the prefix boring and immutable.** Trim bloated repo instruction files, keep active MCP tool sets lean, and avoid spawning read-only subagents for work that takes two \`grep\` calls inline.
+
+Every number in this essay comes from a zero-dependency, 100% offline Python script I wrote to scan \`~/.claude/projects\` and \`~/.codex/sessions\`. It reads zero prompt text, sends zero network requests, and hashes file paths in memory. Run it on your own machine to see what your harness is actually doing:
+
+\`\`\`bash:run-offline-audit.sh
+curl -sL https://nikshepsvn.com/xray.py | python3
+# Compact copy-paste scorecard:
+curl -sL https://nikshepsvn.com/xray.py | python3 - --share
+\`\`\`
+
+Here is the exact output it prints on my machine:
+
+\`\`\`text:agent-xray-output.txt
+Scanned 12.99 GB: 153 main, 2,203 subagents, 153 Codex
+  Cache read / out   : 261 : 1 (26.97B vs 103.2M out)
+  Cache writes total : 662.0M (subagents ate 74.6%)
+  Main vs sub TTL    : 97.9% on 1h vs 99.9% on 5m
+  Subagent @ 5-15m   : 13.3% hit (down from 98.4%)
+  ToolSearch busts   : 18x (189.6K avg, 773.8K peak)
+  Claude Esc hits    : 251 (63.8% Bash, 29.5% cascade)
+  Compactions        : 292 (4.0h wait, 2.40% -> 2.39%)
+  Codex aborts       : 182/726 (59.9% casc, 53.3% end)
+\`\`\`
+
+### A Short Note on Confounders
+
+Raw log mining lies if you don't scrub for harness artifacts. Three traps I caught while verifying these numbers: (1) Claude Code's \`isCompactSummary\` blocks sometimes quote earlier interrupted turns verbatim, which initially inflated post-compaction interrupt counts by 86 false positives until I excluded \`isCompactSummary\` and \`isMeta\` messages; (2) naive same-file re-read counts conflate paginated chunks of large files with true amnesia, so compaction comparisons above strictly require identical \`(file, offset, limit)\` tuples; and (3) every \`ToolSearch\` eviction count excludes turns within two steps of a compaction boundary and requires an idle gap under three minutes.
 
 In [Control Surface](/writing/control-surface/), I argued that the bottleneck in AI isn't model intelligence anymore — it's the interface between one human and many running agents.
 
-Interruptibility is where you feel that bottleneck every single day. Run one agent slowly and you'll chalk the weird turns up to context rot. Run six parallel agents across worktrees and live builds and you see it for what it is: a harness that can't survive being touched mid-flight isn't a control surface yet. It's just a fast loop you're afraid to interrupt.`,
+Look at 28.8 billion tokens of real execution logs and you see the missing half of that thesis. You can't build a real control surface while the underlying physics stay invisible. The harness is not neutral plumbing. Right now, it is the system.`,
     },
     {
       id: "E-00",

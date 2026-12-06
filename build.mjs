@@ -40,12 +40,49 @@ const isoMonth = (label) => {
   return Number.isNaN(+d) ? undefined : d.toISOString().slice(0, 7);
 };
 
-const essayBody = (body) => body.trim().split(/\n\n+/).map((para) =>
-  /^##\s/.test(para) ? `<h2>${esc(para.replace(/^##\s+/, ""))}</h2>` : `<p class="txt">${esc(para)}</p>`).join("\n      ");
+const inline = (text) => esc(text)
+  .replace(/`([^`]+)`/g, "<code>$1</code>")
+  .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+  .replace(/\*([^*]+)\*/g, "<em>$1</em>")
+  .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => `<a href="${href}">${label}</a>`);
+
+const essayFigure = (file, alt, caption, eager = false) => {
+  const stem = file.replace(/^\/?figures\//, "").replace(/-(720|1440)\.webp$/, "");
+  const load = eager ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"';
+  return `<figure class="essay-fig"><a href="/figures/${stem}-1440.webp" target="_blank" rel="noreferrer" aria-label="Open figure at full size"><img src="/figures/${stem}-1440.webp" srcset="/figures/${stem}-720.webp 720w, /figures/${stem}-1440.webp 1440w" sizes="(max-width: 720px) calc(100vw - 32px), 760px" alt="${esc(alt)}" ${load} /></a>${caption ? `<figcaption>${inline(caption)}</figcaption>` : ""}</figure>`;
+};
+
+const essayBody = (body) => {
+  const blocks = [];
+  const src = body.trim();
+  // Keep fenced code blocks intact even when they contain blank lines.
+  const parts = src.split(/(```[\s\S]*?```)/g);
+  for (const part of parts) {
+    if (!part.trim()) continue;
+    if (part.startsWith("```") && part.endsWith("```")) {
+      const code = part.replace(/^```[^\n]*\n?/, "").replace(/\n?```$/, "");
+      blocks.push(`<pre class="essay-code"><code>${esc(code)}</code></pre>`);
+      continue;
+    }
+    for (const para of part.trim().split(/\n\n+/)) {
+      const fig = para.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+      if (fig) {
+        const [alt, caption = ""] = fig[1].split("|").map((s) => s.trim());
+        blocks.push(essayFigure(fig[2], alt, caption));
+      } else if (/^##\s/.test(para)) {
+        blocks.push(`<h2>${inline(para.replace(/^##\s+/, ""))}</h2>`);
+      } else {
+        blocks.push(`<p class="txt">${inline(para)}</p>`);
+      }
+    }
+  }
+  return blocks.join("\n      ");
+};
 
 const essayPage = (e, next) => {
   const url = ORIGIN + essayPath(e);
   const title = `${e.title} — ${SITE.meta.name}`;
+  const ogImage = e.ogImage ? ORIGIN + e.ogImage : SITE.meta.ogImage;
   const ld = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -53,7 +90,7 @@ const essayPage = (e, next) => {
     description: e.subtitle,
     datePublished: isoMonth(e.date),
     url,
-    image: SITE.meta.ogImage,
+    image: ogImage,
     author: { "@type": "Person", name: SITE.meta.name, url: SITE.meta.url },
   };
   return `<!doctype html>
@@ -73,12 +110,12 @@ const essayPage = (e, next) => {
     <meta property="og:url" content="${url}" />
     <meta property="og:title" content="${esc(e.title)}" />
     <meta property="og:description" content="${esc(e.subtitle)}" />
-    <meta property="og:image" content="${SITE.meta.ogImage}" />
+    <meta property="og:image" content="${ogImage}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:creator" content="@${SITE.meta.handle}" />
     <meta name="twitter:title" content="${esc(e.title)}" />
     <meta name="twitter:description" content="${esc(e.subtitle)}" />
-    <meta name="twitter:image" content="${SITE.meta.ogImage}" />
+    <meta name="twitter:image" content="${ogImage}" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/newsreader-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
@@ -91,6 +128,7 @@ const essayPage = (e, next) => {
       <p class="kicker">${esc(e.kind)} · ${esc(e.date)} · ${readingTime(e)}</p>
       <h1>${esc(e.title)}</h1>
       <p class="sub">${esc(e.subtitle)}</p>
+      ${e.hero ? essayFigure(e.hero.file, e.hero.alt, e.hero.caption, true) : ""}
       ${essayBody(e.body)}
       <a class="next" href="${essayPath(next)}"><span>Next essay</span><b>${esc(next.title)}</b></a>
       <p class="essay-foot">By <a href="/">${esc(SITE.meta.name)}</a>, based in Toronto. More writing on <a href="/#writing">nikshepsvn.com</a> and <a href="https://x.com/${esc(SITE.meta.handle)}">X</a>.</p>

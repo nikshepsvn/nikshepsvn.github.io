@@ -882,6 +882,85 @@ window.SITE = {
   // `body` is a markdown-lite string. Supports ## h2, ### h3, paragraphs, - lists.
   essays: [
     {
+      id: "E-06",
+      title: "Selective Amnesia",
+      subtitle: "Hitting Esc on a coding agent doesn't pause it. It splits its memory from your machine.",
+      kind: "Essay",
+      date: "Dec 2026",
+      desc: "Why interrupted sessions feel lobotomized two turns later, why /rewind misses Bash, and the three primitives current harnesses are still missing.",
+      ogImage: "/figures/selective-amnesia-og.png",
+      hero: {
+        file: "selective-amnesia-hero",
+        alt: "Minimalist ceramic keycap with a terracotta edge resting on warm archival paper whose forest-green topographic contours shear out of register across the vertical split",
+        caption: "A single keystroke shears the transcript from the filesystem.",
+      },
+      body: `Ever notice how an agent is crushing a task for twenty minutes, you hit \`Esc\` once to change something small, and two turns later it feels lobotomized?
+
+It edits a file that's already half-changed. It trips over a lockfile it forgot it created. It re-runs something that already ran, contradicts its own last step, and spirals until you give up and type \`/clear\`.
+
+Most people call this context rot and blame the model.
+
+It isn't context rot. It's what happens when you hit \`Esc\`.
+
+## What Happened in Those Twelve Seconds
+
+When you interrupt a coworker mid-task, they still remember what their hands just did. When you interrupt a coding agent mid-tool, your machine and the model's context window silently split into two different realities.
+
+![Split-state diagram comparing partial disk mutations against the blank interrupted context window the model sees on the next turn | Figure 1: The split-state gap. Twelve seconds into a tool call, your filesystem keeps the side effects while the transcript collapses to a single cancelled marker.](/figures/interrupt-split)
+
+Pause and ask the obvious question: how is the model supposed to know it needs to re-check your repo if it doesn't know anything was left half-written?
+
+It doesn't know if the cut-off command ran 0% or 95%. It doesn't get a diff of what landed before \`Esc\`. Half the time, it doesn't even get a clean signal distinguishing *you stopped me mid-sentence* from *you killed a mutating shell command halfway through*.
+
+So it doesn't check. It guesses. It assumes the last step either never ran or finished cleanly, and starts building straight on top of broken ground.
+
+You didn't pause a coworker. You gave them selective amnesia about the last twelve seconds of reality — and asked them to keep coding.
+
+## The \`/rewind\` Trap Is Worse
+
+The obvious answer is checkpointing. Harnesses like Claude Code take automatic pre-turn snapshots so you can hit \`Esc Esc\` or \`/rewind\` to roll back conversation, code, or both.
+
+Except look closely at what \`/rewind\` actually tracks.
+
+Native file-edit tools are easy to snapshot. Arbitrary Bash commands are not. Claude Code's own docs quietly note that files modified exclusively through Bash — \`mv\`, \`rm\`, build scripts, package installs, database migrations — are untracked by its file checkpointer. And no local checkpointer can rewind external side effects like a database write, a remote GPU pod, or an API upload.
+
+![Editorial printmaking illustration of two parallel topographic streams sliced by a vertical terracotta cut: the upper forest-green stream stops into blank paper while the lower charcoal contour stream continues onward into unfinished mechanical geometry | The upper stream (memory) snaps blank at the cut; the lower stream (disk state) keeps running into unfinished geometry.](/figures/selective-amnesia-split-art)
+
+Think about what happens when you hit \`/rewind\` after a Bash command ran. The harness rolls back the model's conversation history. Your disk keeps the side effects.
+
+You didn't undo the mistake. You just erased the agent's memory that it ever happened.
+
+A chatbot has one state: its transcript. A coding agent has two: *cognitive state* (its context window) and *environment state* (your filesystem, git tree, running processes, remote APIs). Rewinding one without the other is worse than not rewinding at all.
+
+## The Silent Tax Nobody Notices
+
+Once you see this, you start noticing two habits almost every heavy agent user develops by Pavlovian conditioning.
+
+Some people learn to just sit and wait while an agent drifts off-track for four minutes, afraid to touch it while it's cooking. Everyone else hits \`Esc\`, assumes the resume was clean, watches the session degrade three turns later, blames the model, and starts over with \`/clear\`.
+
+To be fair, current harnesses have solved the easy half of this problem. Cursor cleanly splits steer (\`Enter\`), queue (\`Tab\`), and stop (\`Esc\`). Claude Code queues messages mid-run and adds \`/rewind\`. Codex separates \`turn/steer\`, \`turn/interrupt\`, and queue modes in its protocol. Amp and OpenCode ship FIFO message queues and git-backed \`/undo\`.
+
+Between short, clean file reads and edits, mid-turn steering works well. The moment a long-running or mutating shell tool is in flight, every single one of them drops you right back into the wait-or-amnesia trap. Browse open issues on \`claude-code\` or \`codex\` and you see the exact scars: orphaned tool calls corrupting sessions, dropped partial stdout, and requests for interrupt lifecycle hooks.
+
+![Comparison table of Cursor, Claude Code, Codex CLI, Amp and OpenCode showing steer and queue solved while Bash rollback and structured interrupt post-mortems remain gaps, above three missing harness primitives | Figure 2: Where current coding-agent harnesses stop — and the three boring systems primitives that close the gap.](/figures/interrupt-harnesses)
+
+## Three Primitives That Fix It
+
+Right now, the only workaround is manual: queue or steer instead of hitting \`Esc\`, isolate every agent in its own git worktree, and whenever you hard-stop a running tool, tell the model to check \`git status\` first before continuing.
+
+The user shouldn't have to remember that. Three boring systems primitives eliminate the bug at the harness layer.
+
+First, auto-background every command past a few seconds into a named task handle. If a three-minute build or test suite detaches after five seconds, the agent wakes up and stays steerable immediately, and you can inspect or selectively kill one job without nuking the whole turn.
+
+Second, inject structured interrupt metadata automatically on the next turn. If the user stopped plain text streaming, say so — zero verification overhead. If they killed a mutating tool or shell command, hand the model the exact cut-off boundary, partial stdout, exit signal, and still-running background tasks. Only trigger automatic state verification when a mutating step was interrupted.
+
+Third, treat git worktrees and idempotent scripts as the real transaction layer, instead of pretending file-edit snapshots cover Bash.
+
+In [Control Surface](/writing/control-surface/), I argued that the bottleneck in AI isn't model intelligence anymore — it's the interface between one human and many running agents.
+
+Interruptibility is where you feel that bottleneck every single day. Run one agent slowly and you'll chalk the weird turns up to context rot. Run six parallel agents across worktrees and live builds and you see it for what it is: a harness that can't survive being touched mid-flight isn't a control surface yet. It's just a fast loop you're afraid to interrupt.`,
+    },
+    {
       id: "E-00",
       title: "State of AI Coding Spend 2026",
       subtitle: "What 792 developers actually spent on AI coding: $2.3M across 2.5T tokens.",

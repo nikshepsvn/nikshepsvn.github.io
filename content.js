@@ -316,7 +316,7 @@ window.SITE = {
       group: "research",
       date: "2026-11",
       tag: "open weights · refusal removal · lora",
-      stars: 41,
+      stars: 40,
       forks: 5,
       url: "https://huggingface.co/nokeepai/Inkling-2-Mini-Unbound",
       summary: "Two open-weights releases built on Thinking Machines Lab's Inkling 2 Mini, published under nokeep. Unbound is the same model with its refusals removed. Prime is a LoRA trained only on harmless tasks that teaches the model to stop over-thinking and act.",
@@ -391,8 +391,8 @@ window.SITE = {
       group: "research",
       date: "2026-04",
       tag: "1-bit llms · model adaptation",
-      stars: 89,
-      forks: 11,
+      stars: 90,
+      forks: 12,
       url: "https://github.com/nikshepsvn/bankai",
       summary: "Adapt frozen 1-bit LLMs with reversible XOR patches measured in bytes. Paper, MLX implementation, and a CUDA path for NVIDIA GPUs.",
       wins: [
@@ -484,7 +484,7 @@ window.SITE = {
       date: "2026-01",
       tag: "claude code · adaptive agents",
       stars: 400,
-      forks: 43,
+      forks: 42,
       url: "https://github.com/humanplane/homunculus",
       summary: "A Claude Code plugin that learns from your prompts and tool use. Turns observed patterns into reusable instincts, skills, and commands.",
       wins: [

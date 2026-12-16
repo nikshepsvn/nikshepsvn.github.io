@@ -500,7 +500,7 @@ window.SITE = {
       group: "tools",
       date: "2026-04",
       tag: "polymarket · trading infrastructure",
-      stars: 126,
+      stars: 127,
       forks: 25,
       url: "https://github.com/humanplane/terminal",
       summary: "Self-hosted Polymarket terminal with live order books, trader history, and wallet-signed orders. Rust backend, keyboard-driven interface.",

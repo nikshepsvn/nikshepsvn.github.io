@@ -12,30 +12,31 @@ window.SITE = {
     location: "Toronto, CA",
     // Hero copy. `intro` may contain <b> and links to sections; `aside` follows the italic philosophy line.
     intro:
-      'Founder and engineer with <a href="#ventures" data-jump="ventures">two exits</a>, formerly a tech lead at <a href="#x-instacart" data-jump="x-instacart">Instacart</a>. I build products, train small models, and publish what I find, including what fails.',
+      'Founder and engineer with <a href="#ventures" data-jump="ventures">two exits</a>, formerly a tech lead at <a href="#x-instacart" data-jump="x-instacart">Instacart</a>. I build products, modify open-weight models, and publish what I find, including what fails.',
     philosophy:
       "Infinitely curious, delusional optimist.",
     aside:
-      "Right now that's pointed at a consumer product I can't talk about yet. Away from the keyboard: techno, psydub, and mountains with friends.",
+      "Right now I'm building nokeep — private, uncensored AI and open-weight model research. Away from the keyboard: techno, psydub, and mountains with friends.",
     // Headline numbers under the intro; `stars` is computed from projects. `from` takes the first
     // stat of that project, links to it, and dates the label with the project's `asOf`.
     stats: [
       { value: "2", label: "exits" },
       { value: "$50M+", label: "protocol volume" },
-      { from: "P-23", label: "model downloads" },
+      { value: "3.1M+", label: "model downloads" },
+      { from: "P-28", label: "flagship model" },
       { value: "stars", label: "GitHub stars" },
       { value: "1.2M", label: "article views" },
     ],
     now: {
-      label: "Stealth",
-      note: "a new consumer product",
-      url: "",
+      label: "nokeep",
+      note: "private, uncensored AI & model research",
+      url: "https://nokeep.ai",
     },
     title: "Nikshep Saravanan",
     // Follows the name in the browser tab and in search results.
     tagline: "Founder and engineer, two exits",
     description:
-      "Founder and engineer in Toronto with two exits, formerly a tech lead at Instacart. I build products, train small models, and publish what I find, including what fails. Featured in Bloomberg and Business Insider.",
+      "Founder and engineer in Toronto with two exits, building nokeep and nokeep labs (3.1M+ Hugging Face model downloads). Formerly a tech lead at Instacart. Featured in Bloomberg and Business Insider.",
     url: "https://nikshepsvn.com/",
     ogImage: "https://nikshepsvn.com/og.png",
   },
@@ -47,9 +48,12 @@ window.SITE = {
   //           A summary sentence is too long for a tile, so an entry led by one also carries a short `result`.
   //   proofs  which of its source links the tile repeats: positions in the entry's wins (projects) or metrics (ventures)
   featured: [
+    { id: "P-28", kind: "model", lead: "stats.0", proofs: [0, 1] },
+    { id: "P-29", kind: "model", lead: "stats.0", proofs: [0, 1] },
     { id: "P-23", kind: "model", lead: "stats.0", proofs: [0, 2] },
-    { id: "P-04", kind: "model", lead: "wins.0", proofs: [1, 2] },
     { id: "P-24", kind: "research", lead: "summary.1", proofs: [0, 2] },
+    { id: "P-04", kind: "model", lead: "wins.0", proofs: [1, 2] },
+    { id: "P-05", kind: "research", lead: "wins.0", proofs: [0, 1] },
     { id: "P-02", kind: "product", lead: "stats.2", proofs: [0, 1] },
     { id: "V-02", kind: "venture", lead: "kpi", proofs: [0, 2] },
   ],
@@ -179,6 +183,35 @@ window.SITE = {
   // Metrics may be text or { label, url, source } objects linking to supporting evidence.
   // `tile` picks the lines the Ventures tile shows ("kpi" or "metrics.N"); without it, the kpi.
   ventures: [
+    {
+      id: "V-00",
+      name: "nokeep",
+      status: "building",
+      summary:
+        "Private, uncensored AI chat, media, and zero-logging API — backed by nokeep labs' open-weight model research and unboundBench.",
+      kpi: { value: "3.1M+", label: "Hugging Face model downloads" },
+      metrics: [
+        {"label": "3.1M+ downloads across nokeepai models", "url": "https://huggingface.co/nokeepai", "source": "Hugging Face, 16 Dec 2026"},
+        {"label": "#1 on unboundBench v3 (DeepSeek-V4.1-Flash-1214 Unbound)", "url": "https://nokeep.ai/labs/bench/leaderboard/", "source": "unboundBench v3"},
+        {"label": "Four-Bit Surgery paper (DOI 10.57967/hf/12482)", "url": "https://doi.org/10.57967/hf/12482", "source": "DataCite DOI"},
+        {"label": "438 tok/s solo · 7,449 tok/s @ 128 chats (2× B300)", "url": "https://nokeep.ai/labs/models/deepseek-v41-1214-unbound/", "source": "nokeep labs"},
+      ],
+      url: "https://nokeep.ai",
+      tile: ["kpi", "metrics.1"],
+      detail: {
+        paragraphs: [
+          "nokeep is a private AI platform for chat, image/video generation, and zero-logging OpenAI-compatible APIs — with no account required for web chat and conversations stored locally on your device.",
+          "nokeep labs develops and releases the open-weight Unbound model line (DeepSeek-V4.1-Flash-1214, Qwen4-35B-A3B, Inkling-2-Mini, MiniCPM5) along with unboundBench v3, a 1,200-question dual-grader benchmark tracking delivery, refusal, and lecturing across uncensored models.",
+        ],
+        highlights: [
+          "3.1M+ combined Hugging Face downloads across nokeepai open-weight releases",
+          "DeepSeek-V4.1-Flash-1214 Unbound: #1 overall on unboundBench v3 in a 22.65 MB overlay ($552 R&D)",
+          "Qwen4-35B-A3B-Unbound: 2.37M+ downloads and 1,300+ likes on Hugging Face",
+          "Zero-logging hosted API serving 763B DeepSeek-V4.1 at 438 tok/s solo / 7,449 tok/s @ 128 streams",
+        ],
+        images: [],
+      },
+    },
     {
       id: "V-01",
       name: "HumanPlane",
@@ -311,6 +344,44 @@ window.SITE = {
   // (render.js refuses to build otherwise). Without it a tile shows the featured lead or the first win.
   projects: [
     {
+      id: "P-28",
+      name: "DeepSeek-V4.1-Flash-1214 Unbound",
+      group: "research",
+      date: "2026-12",
+      tag: "763B MoE · 4-bit MXFP4 · Dual-RTN",
+      stars: 1,
+      forks: 0,
+      url: "https://huggingface.co/nokeepai/DeepSeek-V4.1-Flash-1214-Unbound",
+      summary: "Uncensored 763B DeepSeek-V4.1-Flash-1214 in native 4-bit MXFP4 for $552 total compute, shipped as a single 22.65 MB overlay. Introduced Sign-Damped Dual-RTN to keep 99.5% of edits on fixed native 4-bit scales (vs 0.04% for plain rounding) and halved lecturing to 13.8% across 1,200 questions.",
+      asOf: "16 Dec 2026",
+      stats: [{value: "22.65 MB", label: "overlay for 763B MoE · #1 on unboundBench v3"},{value: "99.5%", label: "4-bit MXFP4 survival (vs 0.04% RTN)"},{value: "13.8%", label: "lecturing (vs 25.4–37.1% public builds)"},{value: "$552", label: "total research compute"}],
+      wins: [
+        {"label": "#1 on unboundBench v3 (83.79 Bison / 77.60 Jev)", "url": "https://nokeep.ai/labs/bench/leaderboard/", "source": "unboundBench v3 (1,200 Q, dual graders)"},
+        {"label": "Paper: Four-Bit Surgery (DOI 10.57967/hf/12482)", "url": "https://doi.org/10.57967/hf/12482", "source": "9-page PDF monograph"},
+        {"label": "Dual-RTN MIT solver (nokeepai/dual-rtn)", "url": "https://github.com/nokeepai/dual-rtn", "source": "Standalone PyTorch solver"},
+        {"label": "438 tok/s solo · 7,449 tok/s @ 128 streams (2× B300)", "url": "https://nokeep.ai/labs/models/deepseek-v41-1214-unbound/", "source": "Live vLLM + DSpark benchmarks"},
+      ],
+      repo: "https://github.com/nokeepai/dual-rtn",
+      figure: { file: "four-bit-surgery", w: 720, h: 459, alt: "Head-to-head shootout chart of eight DeepSeek-V4.1-Flash-1214 builds on unboundBench v3: Unbound scores #1 on both Bison (83.79) and Jev (77.60), halves lecturing to 13.8% versus 25.4-37.1% for all five public builds, holds 88.4% GPQA, and stays at 4 reasoning loops.", caption: "Head-to-head shootout across all public DeepSeek-V4.1-Flash-1214 builds on unboundBench v3 (1,200 questions). From Four-Bit Surgery." },
+    },
+    {
+      id: "P-29",
+      name: "Qwen4-35B-A3B-Unbound",
+      group: "research",
+      date: "2026-12",
+      tag: "open weights · 35B MoE · refusal removal",
+      stars: null,
+      url: "https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound",
+      summary: "Uncensored open-weights release of Qwen4-35B-A3B published under nokeep labs across GGUF, Basalt, Strata, MLX, FP8, and NVFP4 builds. Over 2.37M combined downloads and 1,300+ likes on Hugging Face.",
+      asOf: "16 Dec 2026",
+      stats: [{value: "2.37M", label: "downloads on Hugging Face, all builds"},{value: "1.61M", label: "downloads of the GGUF build"},{value: "636.5K", label: "downloads of the Basalt build"},{value: "1,300+", label: "likes across Hugging Face repos"}],
+      wins: [
+        {"label": "2.37M downloads on Hugging Face across builds", "url": "https://huggingface.co/nokeepai/Qwen4-35B-A3B-Unbound-GGUF", "source": "Hugging Face, 16 Dec 2026"},
+        {"label": "Model page & benchmarks", "url": "https://nokeep.ai/labs/models/qwen4-unbound/", "source": "nokeep labs"},
+        {"label": "GGUF, Basalt, Strata, MLX, FP8 & NVFP4 builds", "url": "https://huggingface.co/nokeepai", "source": "Hugging Face"},
+      ],
+    },
+    {
       id: "P-23",
       name: "Inkling-2-Mini-Unbound + Prime",
       group: "research",
@@ -320,8 +391,8 @@ window.SITE = {
       forks: 6,
       url: "https://huggingface.co/nokeepai/Inkling-2-Mini-Unbound",
       summary: "Two open-weights releases built on Thinking Machines Lab's Inkling 2 Mini, published under nokeep. Unbound is the same model with its refusals removed. Prime is a LoRA trained only on harmless tasks that teaches the model to stop over-thinking and act.",
-      asOf: "29 Nov 2026",
-      stats: [{value: "~300K", label: "downloads on Hugging Face, all builds"},{value: "237.7K", label: "downloads of the Unbound GGUF build"},{value: "21.9K", label: "downloads of the Prime GGUF build"},{value: "~20", label: "third-party rebuilds on Hugging Face"}],
+      asOf: "16 Dec 2026",
+      stats: [{value: "735K", label: "downloads on Hugging Face, all builds"},{value: "570K", label: "downloads of the Unbound GGUF build"},{value: "93.9K", label: "downloads of the Unbound Basalt build"},{value: "62.3K", label: "downloads of the Prime GGUF build"}],
       wins: [
         {"label": "100% on 15 debugging tasks, vs 80%", "url": "https://github.com/nokeepai/inkling-2-mini-unbound", "source": "Project README: Prime and Unbound v3 against the original"},
         {"label": "Thought-only turns: 86.2% → 0%", "url": "https://github.com/nokeepai/inkling-2-mini-unbound", "source": "Project README"},

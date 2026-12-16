@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <title>DeepSeek-V4.1-Flash-1214 Unbound</title>
+  <!-- Four-Bit Surgery: a 4-cell quantization grid with a surgical diagonal cut in terracotta. -->
+  <rect width="48" height="48" rx="12" fill="#1c221e"/>
+  <rect x="10" y="10" width="12" height="12" rx="2.5" fill="#f7f6f2"/>
+  <rect x="26" y="10" width="12" height="12" rx="2.5" fill="#3d6249"/>
+  <rect x="10" y="26" width="12" height="12" rx="2.5" fill="#3d6249"/>
+  <rect x="26" y="26" width="12" height="12" rx="2.5" fill="#f7f6f2"/>
+  <path d="M9 39 L39 9" stroke="#d97757" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

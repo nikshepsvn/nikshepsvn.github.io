@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <title>Qwen4-35B-A3B-Unbound</title>
+  <!-- Broken ring releasing an inner node — matching the Unbound visual motif. -->
+  <rect width="48" height="48" rx="12" fill="#23372b"/>
+  <path d="M35.5 19.5 A12.5 12.5 0 1 0 28.5 35.5" fill="none" stroke="#f7f6f2" stroke-width="3.6" stroke-linecap="round"/>
+  <circle cx="24" cy="24" r="4.5" fill="#d97757"/>
+  <path d="M29.5 18.5 L37 11" stroke="#d97757" stroke-width="3.2" stroke-linecap="round"/>
+</svg>

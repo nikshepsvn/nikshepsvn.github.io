@@ -25,7 +25,7 @@ const socialLogo = (name) => `<svg class="social-icon" viewBox="0 0 24 24" fill=
 const ext = (url) => `href="${esc(url)}" target="_blank" rel="noreferrer"`;
 
 // Logos are local files keyed by domain; anything without one falls back to a monogram.
-const LOGOS = new Set([...SITE.community.orgs.map((o) => o.domain), "humanplane.com", "deliverr.com", "moltlaunch.com", "kalshi.com", "instacart.com", "coinbase.com", "seatgeek.com",
+const LOGOS = new Set([...SITE.community.orgs.map((o) => o.domain), "nokeep.ai", "humanplane.com", "deliverr.com", "moltlaunch.com", "kalshi.com", "instacart.com", "coinbase.com", "seatgeek.com",
   "pagerduty.com", "uwaterloo.ca", "viberank.app", "modelgrep.com", "bloomberg.com", "businessinsider.com", "aijourn.com", "shanghai.nyu.edu", "pymnts.com",
   ...SITE.investments.map((i) => i.domain)]);
 const LOGO_ALIAS = { "rits.shanghai.nyu.edu": "shanghai.nyu.edu" };
@@ -35,7 +35,7 @@ const NAME_LOGOS = { RealmPlay: "realmplay.webp", SoulBazaar: "soulbazaar.webp",
 const GENERATED_ICONS = new Set(["thimble", "bankai", "cross-market-state-fusion", "veilstream", "homunculus", "terminal", "openvenice",
   "scrim", "updownarena", "near-hydra", "blindcache", "blindchat", "nemo-ai", "tremor", "sniffchain", "clip-fun", "dreamloom", "spine",
   "inkling-2-mini-unbound-prime", "dreamputer", "lgm-1", "pulsar", "tako"]);
-const SVG_ICONS = new Set(["modelgrep", "viberank", "moltlaunch", "mc-bench"]);
+const SVG_ICONS = new Set(["modelgrep", "viberank", "moltlaunch", "mc-bench", "deepseek-v4-1-flash-1214-unbound", "qwen4-35b-a3b-unbound"]);
 const monogram = (name) => `<span class="logo ghost" aria-hidden="true">${esc(name[0].toUpperCase())}</span>`;
 const projectLogo = (name) => {
   const s = slug(name);
@@ -244,12 +244,13 @@ const named = (logo, name, line) => `<span class="res">${logo}<span class="res-t
 // Ventures: one result card each (what it was, how it ended, its key number). The two headline numbers carry
 // the logos of the ventures they come from, so the headline and the cards read as one statement.
 const isExit = (v) => /^(exited|acquired)$/.test(v.status);
+const isCurrent = (v) => v.status === "building";
 const capitalise = (s) => s[0].toUpperCase() + s.slice(1);
 const bigFrom = (s, from) => `<span class="big"><b>${esc(s.value)}</b><small>${esc(s.label)}${from.length ? `<span class="v-who">${from.map((v) => logoFor(v.name, v.url)).join("")}</span>` : ""}</small></span>`;
 const ventureKey = (f) => f.value ? `<b>${esc(f.value)}</b><small>${esc(f.label)}</small>` : `<b class="is-text">${esc(f.label)}</b>`;
 const ventureCard = (v) => {
   const [key, ...more] = (v.tile || ["kpi"]).map((p) => lineOf(v, p));
-  return `<span class="v-cell${isExit(v) ? " is-exit" : ""}"><span class="v-top">${logoFor(v.name, v.url)}<span class="v-name">${esc(v.name)}</span><span class="v-badge">${esc(capitalise(v.status))}</span></span><span class="v-sum">${esc(sentences(v.summary)[0])}</span><span class="v-key">${ventureKey(key)}</span>${more.map((f) => `<span class="v-line">${lineHtml(f)}</span>`).join("")}</span>`;
+  return `<span class="v-cell${isExit(v) ? " is-exit" : ""}${isCurrent(v) ? " is-current" : ""}"><span class="v-top">${logoFor(v.name, v.url)}<span class="v-name">${esc(v.name)}</span><span class="v-badge">${esc(capitalise(v.status))}</span></span><span class="v-sum">${esc(sentences(v.summary)[0])}</span><span class="v-key">${ventureKey(key)}</span>${more.map((f) => `<span class="v-line">${lineHtml(f)}</span>`).join("")}</span>`;
 };
 const venturesTile = () => {
   const exits = SITE.ventures.filter(isExit);

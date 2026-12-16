@@ -689,7 +689,7 @@ window.SITE = {
       group: "crypto",
       date: "2025-12",
       tag: "reinforcement learning · prediction markets",
-      stars: 388,
+      stars: 389,
       forks: 93,
       url: "https://github.com/humanplane/cross-market-state-fusion",
       summary: "Online PPO agent combining Binance order flow with Polymarket books. Trains on Apple Silicon and paper-trades four crypto markets.",

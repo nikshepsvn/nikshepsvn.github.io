@@ -209,7 +209,7 @@ a.tile:active { transform: translateY(0); }
 .r-v b { font-weight: 600; color: var(--ink-2); }
 
 .logo-row { display: flex !important; flex-wrap: wrap; gap: 6px; }
-.logo-row .logo { --s: 36px; }
+.logo-row .logo { --s: 31px; }
 .t-earlier .logo-row .logo { --s: 28px; }
 .t-earlier .results { margin-top: auto; }
 /* Tiles whose parts are all of a size share the spare height evenly instead of leaving one gap. */

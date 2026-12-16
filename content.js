@@ -62,6 +62,22 @@ window.SITE = {
   // "role", "highlights.0", or "description.last" (the description's last sentence). Roles without one show only their logo.
   experience: [
     {
+      id: "X-00",
+      company: "nokeep",
+      featured: true,
+      role: "Founder",
+      period: "2026 — Present",
+      description: "Building private, uncensored AI chat, media, and zero-logging APIs, and leading open-weight model research at nokeep labs.",
+      domain: "nokeep.ai",
+      url: "https://nokeep.ai",
+      tile: ["role", "highlights.0"],
+      highlights: [
+        {"label": "3.1M+ Hugging Face downloads", "url": "https://huggingface.co/nokeepai", "source": "Hugging Face, 16 Dec 2026"},
+        {"label": "#1 on unboundBench v3 (DeepSeek-V4.1-Flash-1214 Unbound)", "url": "https://nokeep.ai/labs/bench/leaderboard/", "source": "unboundBench v3"},
+        {"label": "Four-Bit Surgery (DOI 10.57967/hf/12482)", "url": "https://doi.org/10.57967/hf/12482", "source": "DataCite DOI"},
+      ],
+    },
+    {
       id: "X-01",
       company: "Kalshi",
       featured: true,

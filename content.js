@@ -571,7 +571,7 @@ window.SITE = {
       date: "2026-01",
       tag: "claude code · adaptive agents",
       stars: 400,
-      forks: 42,
+      forks: 41,
       url: "https://github.com/humanplane/homunculus",
       summary: "A Claude Code plugin that learns from your prompts and tool use. Turns observed patterns into reusable instincts, skills, and commands.",
       wins: [
